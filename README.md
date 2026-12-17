@@ -2,7 +2,7 @@
 
 **Can a language model track a moving point one radar scan at a time?** At every simulated 0.1 s tick, the runner waits for GPT-6.3-Astra and 16 CPU estimators, scores their current positions and velocities, then releases the next measurement. Five seconds is the length of a track.
 
-[45-second demo](docs/media/Lockstep.mp4) · [Interactive replay](docs/lockstep.html) · [Scores](results/lockstep/summary.csv) · [Method](PROTOCOL.md) · [한국어](README.ko.md)
+[45-second narrated demo](docs/media/Lockstep.mp4) · [English subtitles](docs/media/Lockstep.srt) · [Interactive replay](docs/lockstep.html) · [Scores](results/lockstep/summary.csv) · [Method](PROTOCOL.md) · [한국어](README.ko.md)
 
 ## 32 tracks, 1,600 updates
 

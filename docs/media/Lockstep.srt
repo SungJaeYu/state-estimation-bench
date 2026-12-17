@@ -1,0 +1,80 @@
+1
+00:00:00,650 --> 00:00:03,611
+Does Astra get better with every radar scan?
+
+2
+00:00:03,611 --> 00:00:06,975
+I tested it on 32 simulated tracks.
+
+3
+00:00:06,989 --> 00:00:08,649
+Watch the orange dot.
+
+4
+00:00:08,649 --> 00:00:09,984
+Every tenth of a second,
+
+5
+00:00:09,984 --> 00:00:11,482
+I paused the simulation
+
+6
+00:00:11,482 --> 00:00:13,630
+and waited for Astra to estimate
+
+7
+00:00:13,630 --> 00:00:15,929
+the current position and velocity.
+
+8
+00:00:15,929 --> 00:00:19,110
+Across all tracks, velocity error fell by
+
+9
+00:00:19,110 --> 00:00:20,492
+nearly 89%
+
+10
+00:00:20,492 --> 00:00:22,776
+from the first second to the last.
+
+11
+00:00:22,872 --> 00:00:24,567
+Position error fell too,
+
+12
+00:00:24,567 --> 00:00:26,877
+but ticked back up under mixed noise,
+
+13
+00:00:26,877 --> 00:00:29,754
+when outliers hit and readings dropped out.
+
+14
+00:00:29,803 --> 00:00:31,150
+Here's what surprised me.
+
+15
+00:00:31,150 --> 00:00:32,798
+On the final scan alone,
+
+16
+00:00:32,798 --> 00:00:35,362
+Astra ranked first for position.
+
+17
+00:00:35,376 --> 00:00:37,849
+Across all 1,600 updates,
+
+18
+00:00:37,849 --> 00:00:39,102
+it ranked fifth.
+
+19
+00:00:39,102 --> 00:00:40,739
+The median wait for a reply
+
+20
+00:00:40,739 --> 00:00:42,908
+was nearly 28 seconds.
+
