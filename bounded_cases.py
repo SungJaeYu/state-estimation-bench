@@ -5,22 +5,22 @@ import numpy as np
 from noise_cases import observe, T, PROFILES
 
 PATHS = [
-    "직진 순항",
-    "지속 가속",
-    "지속 감속",
-    "가속 후 제동",
-    "왼쪽으로 휘기",
-    "오른쪽으로 휘기",
-    "점진적 진입",
-    "점진적 이탈",
-    "좌우 전환",
-    "두 번 전환",
-    "측면 이동",
-    "짧은 회피 후 복귀",
-    "가속하며 휘기",
-    "감속하며 휘기",
-    "끝 구간 방향 전환",
-    "불규칙 가감속",
+    "Straight cruise",
+    "Acceleration",
+    "Deceleration",
+    "Accelerate then brake",
+    "Left bend",
+    "Right bend",
+    "Turn entry",
+    "Turn exit",
+    "Direction change",
+    "Double reversal",
+    "Lateral shift",
+    "Swerve and return",
+    "Accelerating bend",
+    "Decelerating bend",
+    "Late turn",
+    "Irregular acceleration",
 ]
 NODES, WEIGHTS = np.polynomial.legendre.leggauss(32)
 

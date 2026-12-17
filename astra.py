@@ -27,7 +27,21 @@ TASKS = {
 KEYS = {"direct": ("x", "y", "vx", "vy"), "weight": ("cv", "ca", "ct")}
 
 
+FORECAST = """Given one moving point on a horizontal plane, forecast its positions
+1, 3 and 5 seconds AFTER the final timestamp, including if it has a missing observation.
+Use only the observations below. No tools, files, code execution, web, or explanation.
+Each row is [time seconds, range meters, azimuth radians clockwise from north].
+East x = range*sin(azimuth), north y = range*cos(azimuth).
+Null indicates a missed measurement. Noise sigmas are nominal. Outliers, motion
+changes and bearing wrap are possible. Return ONLY one JSON object in meters:
+{"x1":number,"y1":number,"x3":number,"y3":number,"x5":number,"y5":number}.
+"""
+KEYS["forecast"] = ("x1", "y1", "x3", "y3", "x5", "y5")
+
+
 def prompt(blind, mode):
+    if mode == "forecast":
+        return FORECAST + compact(blind)
     return COMMON + TASKS[mode] + "\n" + compact(blind)
 
 
@@ -98,7 +112,13 @@ def invoke(request, effort):
         ]
         t0 = time.perf_counter()
         p = subprocess.run(
-            cmd, cwd=work, env=env, input=request, text=True, timeout=180, capture_output=True
+            cmd,
+            cwd=work,
+            env=env,
+            input=request,
+            text=True,
+            timeout=600,
+            capture_output=True,
         )
         wall = round(time.perf_counter() - t0, 3)
     events = [json.loads(x) for x in p.stdout.splitlines() if x.startswith("{")]
@@ -107,6 +127,25 @@ def invoke(request, effort):
         raise RuntimeError((err[-1] if err else p.stderr.strip().split("\n")[-1])[:350])
     items = [x["item"] for x in events if "item" in x]
     kinds = sorted(set(item["type"] for item in items))
+    if "error" in kinds:
+        # Reject even recovered sessions with an explicit CLI error. Log only a diagnostic category.
+        messages = " ".join(
+            str(i.get("message", "")) for i in items if i["type"] == "error"
+        ).lower()
+        categories = [
+            "usage limit",
+            "rate limit",
+            "quota",
+            "too many requests",
+            "billing",
+            "authentication",
+            "reconnect",
+            "stream",
+            "timeout",
+            "disconnected",
+        ]
+        category = next((k for k in categories if k in messages), "unspecified")
+        raise RuntimeError("CLI error item (" + category + "), result excluded")
     if set(kinds) - {"reasoning", "agent_message"}:
         raise RuntimeError("Unexpected tool activity: " + str(kinds))
     messages = [
@@ -116,7 +155,9 @@ def invoke(request, effort):
     ]
     if len(messages) != 1:
         raise RuntimeError("Expected a single response")
-    return dict(wall_s=wall, usage=events[-1].get("usage"), kinds=kinds, answer=messages[0])
+    return dict(
+        wall_s=wall, usage=events[-1].get("usage"), kinds=kinds, answer=messages[0]
+    )
 
 
 def job(case, mode, effort, output, version):
@@ -155,7 +196,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--live", action="store_true")
     p.add_argument("--output", type=Path, default=Path("runs/pilot"))
-    p.add_argument("--effort", choices=["low", "medium", "high", "xhigh"], default="medium")
+    p.add_argument(
+        "--effort", choices=["low", "medium", "high", "xhigh"], default="medium"
+    )
     p.add_argument("--mode", choices=["direct", "weight", "both"], default="both")
     p.add_argument("--ids", nargs="+")
     p.add_argument("--workers", type=int, choices=range(1, 5), default=1)
@@ -169,7 +212,10 @@ if __name__ == "__main__":
     ]
     if not jobs or args.ids and set(args.ids) - {c.id for c, _ in jobs}:
         p.error("unknown case")
-    print(f"{len(jobs)} planned requests, {MODEL}, {args.effort}, live={args.live}", flush=True)
+    print(
+        f"{len(jobs)} planned requests, {MODEL}, {args.effort}, live={args.live}",
+        flush=True,
+    )
     if args.live:
         args.output.mkdir(parents=True, exist_ok=True)
         version = subprocess.check_output(["codex", "--version"], text=True).strip()

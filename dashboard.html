@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>레이더 상태 추정 실험 · State Estimation Bench</title>
+<title>Radar state estimation · State Estimation Bench</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#122b36;--mut:#526875;--line:#dce3e3;--teal:#006e68;--amber:#aa5103;--sea:#12333f}
-body{margin:0;background:#f3f6f5;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+body{margin:0;background:#f3f6f5;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums;word-break:normal}
 main{margin:auto;max-width:1220px;padding:0 32px}
 header,.row,.switch,.case,.legend,.key{display:flex;align-items:center;gap:10px}
 header,.row{justify-content:space-between}
@@ -91,41 +91,41 @@ header{padding:12px 3px}.tag{font-size:10px}.kpi{padding:13px 0;margin-bottom:12
 <main>
 <header><div class="key"><svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#12333f"/><g fill="none" stroke="#72d9cb"><circle cx="15" cy="15" r="10"/><circle cx="15" cy="15" r="5"/><path d="M15 15L25 5"/></g><circle cx="21" cy="9" r="2.2" fill="#ffbc75"/></svg>STATE ESTIMATION BENCH</div><span class="tag">PILOT 01</span></header>
 <div class="intro row">
-<div><h1>레이더 상태 추정 실험</h1><p id="description"></p></div>
-<div class="switch" aria-label="평가 지표"><button id="position">위치 오차</button><button id="velocity">속도 오차</button></div>
+<div><h1>Radar state estimation</h1><p id="description"></p></div>
+<div class="switch" aria-label="Metric"><button id="position">Position error</button><button id="velocity">Velocity error</button></div>
 </div>
-<div class="row groups"><div class="switch" id="scope" aria-label="표본 선택"><button data-set="0" aria-pressed="true">전체 32</button><button data-set="1">기본 기동 20</button><button data-set="2">추가 시험 12</button><button data-set="3">연속 이상치 제외 30</button></div><span class="sub">관측 5초 · 표본 51개 · 거리 10 m, 방위각 0.01 rad 표준편차</span></div>
+<div class="row groups"><div class="switch" id="scope" aria-label="Sample"><button data-set="0" aria-pressed="true">All 32</button><button data-set="1">20 maneuvers</button><button data-set="2">12 stress cases</button><button data-set="3">30 without bursts</button></div><span class="sub">5 seconds · 51 samples · Nominal noise SD of 10 m in range and 0.01 rad in bearing</span></div>
 <div id="summary" class="kpi" aria-live="polite"></div>
 <div class="layout">
 <section>
-<div class="row"><h2>추정기 순위</h2><small class="metric"></small></div>
-<p class="sub">값이 작을수록 정확합니다. 행을 눌러 비교 대상을 바꾸세요.</p>
+<div class="row"><h2>Estimator ranking</h2><small class="metric"></small></div>
+<p class="sub">Lower is better. Select a row to change the comparison.</p>
 <div id="bars"></div>
 <p id="info" class="sub"></p>
 </section>
 <section id="detail">
-<div class="row"><h2>관측과 추정 결과</h2><small id="number"></small></div>
-<div class="case"><button aria-label="이전 사례" id="prev">‹</button><select id="scenario" aria-label="시험 사례"></select><button aria-label="다음 사례" id="next">›</button></div>
+<div class="row"><h2>Measurements and estimates</h2><small id="number"></small></div>
+<div class="case"><button aria-label="Previous case" id="prev">‹</button><select id="scenario" aria-label="Test case"></select><button aria-label="Next case" id="next">›</button></div>
 <p id="meta" class="sub"></p>
 <div class="plots">
-<div class="plot">이동 궤적 · 북쪽 ↑ 동쪽 →<svg role="img" aria-label="실제 경로와 관측 및 최종 추정 위치" id="track"></svg></div>
-<div class="plot" id="residual"><span></span><svg role="img" aria-label="정답을 원점으로 한 최종 오차" id="delta"></svg></div>
+<div class="plot">Path · North ↑ East →<svg role="img" aria-label="True path, observations and final estimates" id="track"></svg></div>
+<div class="plot" id="residual"><span></span><svg role="img" aria-label="Endpoint errors centered on truth" id="delta"></svg></div>
 </div>
-<div class="legend"><span><i class="truth"></i>정답</span><span><i></i>관측</span><span class="a"><i></i><em id="pin" style="font-style:normal"></em></span><span class="b"><i></i><select id="compare" aria-label="비교 추정기"></select></span></div>
-<table><thead><tr><th id="units"></th><th>동쪽</th><th>북쪽</th><th>오차 크기</th></tr></thead><tbody id="vectors"></tbody></table>
-<p class="sub">흰 선은 실제 경로입니다. 두 추정기는 마지막 시점의 결과만 표시합니다.</p>
-<div id="hybrid" hidden><div class="row"><b>Astra Hybrid 가중치</b><small id="latency"></small></div><div id="mix"></div><div class="sub" id="ratio"></div></div>
-<p class="sub explain">Astra Direct는 관측값에서 위치와 속도를 직접 구합니다. Hybrid는 Astra가 정한 비율로 CV·CA·CT 필터의 최종 출력을 합칩니다. Equal blend는 같은 세 필터를 ⅓씩 반영합니다.</p>
+<div class="legend"><span><i class="truth"></i>Truth</span><span><i></i>Returns</span><span class="a"><i></i><em id="pin" style="font-style:normal"></em></span><span class="b"><i></i><select id="compare" aria-label="Compare with"></select></span></div>
+<table><thead><tr><th id="units"></th><th>East</th><th>North</th><th>Error norm</th></tr></thead><tbody id="vectors"></tbody></table>
+<p class="sub">The white line shows the true path. Markers show each estimate at the final timestamp.</p>
+<div id="hybrid" hidden><div class="row"><b>Astra Hybrid weights</b><small id="latency"></small></div><div id="mix"></div><div class="sub" id="ratio"></div></div>
+<p class="sub explain">Astra Direct estimates position and velocity from the readings. Hybrid uses Astra’s weights to combine the last CV, CA and CT estimates. Equal blend gives each filter one third.</p>
 </section>
 </div>
 <section id="breakdown">
-<div class="row"><h2>사례별 오차</h2><small id="breakUnit"></small></div>
+<div class="row"><h2>Error by case</h2><small id="breakUnit"></small></div>
 <p id="duel" aria-live="polite"></p>
-<p class="sub">사례를 누르면 위에서 해당 궤적을 확인할 수 있습니다.</p>
+<p class="sub">Select a case to inspect its path above.</p>
 <table><thead id="head"></thead><tbody id="cases"></tbody></table>
 </section>
-<footer><p>각 사례의 마지막 시점에서 동쪽과 북쪽의 오차를 합친 직선거리를 구했습니다. 전체 RMSE는 이 거리의 제곱을 사례별로 동일하게 평균한 뒤 제곱근을 취한 값입니다.</p>
-<p>Gated CT는 초기 필터 결과를 검토한 뒤 추가한 이상치 제거 실험입니다. LSTM과 Transformer는 각각 별도 합성 자료로 학습해 강건 선형회귀 결과를 보정합니다.</p><p id="model"></p><p>합성 관측을 사용한 예비 실험입니다. 선택한 조건에 따라 순위가 달라질 수 있습니다.</p></footer>
+<footer><p>For each window we measure the Euclidean distance between the estimate and truth. RMSE is the square root of the mean squared distance across windows.</p>
+<p>Gated CT is an exploratory variant added after inspecting early results. The LSTM and Transformer learned to correct robust linear regression using separate synthetic examples.</p><p id="model"></p><p>Results depend on the synthetic cases selected.</p></footer>
 </main>
 <script>
 const data=__BENCH_DATA__;
@@ -134,17 +134,17 @@ let all=data.cases;
 const A=methods.find(k=>k==='Astra Direct')||methods.find(k=>/astra/i.test(k))||methods[0];
 let B=methods.includes('IMM-EKF')&&A!=='IMM-EKF'?'IMM-EKF':methods.find(k=>k!==A);
 let index=10,d=0;
-const fmt=n=>n.toFixed(2),unit=()=>d?'m/s':'m',measure=()=>d?'속도':'위치';
+const fmt=n=>n.toFixed(2),unit=()=>d?'m/s':'m',measure=()=>d?'Velocity':'Position';
 const err=(c,k)=>Math.hypot(...[d,d+1].map(i=>c.estimates[k][i]-c.truth.at(-1)[i]));
 const rmse=k=>Math.sqrt(all.reduce((s,c)=>s+err(c,k)**2,0)/all.length);
 const color=k=>k===A?'a':k===B?'b':'';
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-$('description').textContent='합성 레이더 시험 '+all.length+'건에서 추정기 '+methods.length+'종의 마지막 시점 오차를 비교합니다.';
+$('description').textContent='Comparing '+all.length+' radar windows across '+methods.length+' methods at the final timestamp.';
 $('pin').textContent=A;
 $('info').textContent=methods.some(k=>/astra/i.test(k))?
-  'Astra Direct는 거리와 방위각 이력에서 현재 위치와 속도를 직접 추정합니다.'+
-  (methods.includes('Astra Hybrid')?' Astra Hybrid는 등속·등가속·선회 필터의 결과를 Astra가 제시한 가중치로 합칩니다.':''):'막대 길이는 현재 지표에서 가장 큰 RMSE에 대한 비율입니다.';
-$('model').textContent=methods.some(k=>/astra/i.test(k))?'Astra는 Codex CLI에서 실행했습니다. CLI 기본 지침이 포함되므로 독립 API 호출과 조건이 다릅니다. '+data.model+' · '+data.effort:'수치 추정기 결과만 수록했습니다.';
+  'Astra Direct estimates the current state from range and bearing history.'+
+  (methods.includes('Astra Hybrid')?' Astra Hybrid supplies weights for the constant-velocity, constant-acceleration and turn filters.':''):'Bars scale to the largest RMSE for this metric.';
+$('model').textContent=methods.some(k=>/astra/i.test(k))?'Astra ran through Codex CLI with its default instructions. '+data.model+' · '+data.effort:'Numerical estimates only.';
 function buildOptions(){
   $('scenario').options.length=0;
   all.forEach((c,i)=>$('scenario').add(new Option(c.id+' · '+c.label+' / seed '+c.seed,i)));
@@ -165,15 +165,15 @@ function render(){
   $('position').setAttribute('aria-pressed',d===0);
   $('velocity').setAttribute('aria-pressed',d===2);
   $('compare').value=B;
-  $('summary').innerHTML=[[best,'최소 RMSE'],[A,'기준 추정기'],[B,'비교 추정기']].map(([k,label])=>
+  $('summary').innerHTML=[[best,'Lowest RMSE'],[A,'Reference'],[B,'Compare with']].map(([k,label])=>
    `<div><span class="sub">${label}</span><div class="${color(k)}"><b>${fmt(rmse(k))}</b><span class="unit">${unit()}</span><span class="item">${esc(k)}</span></div></div>`).join('');
   document.querySelector('.metric').textContent=measure()+' RMSE ('+unit()+')';
   $('bars').innerHTML=ranked.map(([k,v],i)=>
    `<button class="bar ${color(k)}" data-key="${methods.indexOf(k)}" ${k===A?'disabled':'aria-pressed="'+(k===B)+'"'}><small>${i+1}</small><b>${esc(k)}</b><i style="--w:${100*v/hi}%"></i><strong>${fmt(v)}</strong></button>`).join('');
   const left=all.filter(c=>err(c,A)<err(c,B)).length,right=all.filter(c=>err(c,B)<err(c,A)).length;
-  $('duel').innerHTML='오차가 더 작은 사례  ·  <span class="a">'+esc(A)+' '+left+'건</span>  /  <span class="b">'+esc(B)+' '+right+'건</span>'+(left+right<all.length?'  /  동률 '+(all.length-left-right)+'건':'');
-  $('breakUnit').textContent=measure()+' 오차 ('+unit()+')';
-  $('head').innerHTML=`<tr><th>기동 조건</th><th>Seed</th><th class="a">${esc(A)}</th><th class="b">${esc(B)}</th><th>최소 오차</th></tr>`;
+  $('duel').innerHTML='Lower error  ·  <span class="a">'+esc(A)+' '+left+' cases</span>  /  <span class="b">'+esc(B)+' '+right+' cases</span>'+(left+right<all.length?'  /  ties '+(all.length-left-right)+' cases':'');
+  $('breakUnit').textContent=measure()+' error ('+unit()+')';
+  $('head').innerHTML=`<tr><th>Maneuver</th><th>Seed</th><th class="a">${esc(A)}</th><th class="b">${esc(B)}</th><th>Lowest error</th></tr>`;
   $('cases').innerHTML=all.map((c,i)=>`<tr><td><button data-id="${i}">${esc(c.label)}</button></td><td>${esc(c.seed)}</td><td class="a">${fmt(err(c,A))}</td><td class="b">${fmt(err(c,B))}</td><td>${fmt(Math.min(...methods.map(k=>err(c,k))))}</td></tr>`).join('');
   detail();
 }
@@ -182,18 +182,18 @@ function detail(){
   $('scenario').value=index;
   if(c.weights){
     $('hybrid').hidden=false;
-    $('latency').textContent='Direct 응답 '+fmt(c.seconds)+'초';
+    $('latency').textContent='Direct latency '+fmt(c.seconds)+' s';
     $('mix').innerHTML=c.weights.map((v,i)=>'<span style="width:'+v*100+'%;background:'+['#0e8880','#739ac0','#e9a044'][i]+'"></span>').join('');
-    $('ratio').textContent=c.weights.map((v,i)=>['등속','등가속','선회'][i]+' '+(v*100).toFixed(1)+'%').join('　');
+    $('ratio').textContent=c.weights.map((v,i)=>['CV','CA','CT'][i]+' '+(v*100).toFixed(1)+'%').join('　');
   }else document.querySelector('.explain').hidden=true;
   $('number').textContent=(index+1)+' / '+all.length;
   [...$('cases').rows].forEach((tr,i)=>tr.classList.toggle('active',index===i));
   const missed=c.rows.filter(r=>r[1]==null||r[2]==null).length;
-  $('meta').textContent=fmt(c.rows[0][0])+'–'+fmt(c.rows.at(-1)[0])+'초  ·  관측 '+(c.rows.length-missed)+'회  ·  누락 '+missed+'회';
+  $('meta').textContent=fmt(c.rows[0][0])+'–'+fmt(c.rows.at(-1)[0])+' s  ·  '+(c.rows.length-missed)+' returns  ·  '+missed+' missed';
   $('units').textContent=measure()+' ('+unit()+')';
-  $('vectors').innerHTML=[['정답',t],...[A,B].map(k=>[k,c.estimates[k]])].map(([k,v],i)=>
+  $('vectors').innerHTML=[['Truth',t],...[A,B].map(k=>[k,c.estimates[k]])].map(([k,v],i)=>
     `<tr class="${color(k)}"><td>${esc(k)}</td><td>${fmt(v[d])}</td><td>${fmt(v[d+1])}</td><td>${i?fmt(err(c,k)):'—'}</td></tr>`).join('');
-  $('residual').firstElementChild.textContent=measure()+' 오차 · 정답 기준';
+  $('residual').firstElementChild.textContent=measure()+' error relative to truth';
   draw();
 }
 function draw(){

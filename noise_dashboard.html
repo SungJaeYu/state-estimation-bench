@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>궤적과 잡음에 따른 추정 오차 · State Estimation Bench</title>
+<title>Trajectories and noise · State Estimation Bench</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#f3f5f8;--ink:#152a40;--mut:#586a7e;--line:#dce3eb;--blue:#1558c8;--light:#eaf2ff;--orange:#ab4909;--dark:#102945}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;word-break:normal;font-variant-numeric:tabular-nums}
 main{max-width:1280px;padding:0 34px 42px;margin:auto}
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(27px,3.6vw,45px);line-height:1.22;letter-spacing:-.055em}
@@ -140,50 +140,50 @@ footer p{font-size:12px;margin-bottom:6px}
  <span class="badge">02 / MOTION + NOISE</span>
 </header>
 <div class="row hero">
- <div><h1>궤적과 잡음에 따른 추정 오차</h1><p>합성 레이더가 관측한 5초 동안의 거리와 방위각으로 마지막 위치와 속도를 추정했습니다.</p></div>
- <div class="switch" aria-label="오차 기준"><button id="position">위치 오차</button><button id="velocity">속도 오차</button></div>
+ <div><h1>Trajectories and noise</h1><p>Estimate final position and velocity from five seconds of synthetic range and bearing measurements.</p></div>
+ <div class="switch" aria-label="Metric"><button id="position">Position error</button><button id="velocity">Velocity error</button></div>
 </div>
-<div id="pools" aria-label="궤적 실험 선택">
-<button id="shape"><span class="mono">A</span><b>형태별 시험</b><small>급기동을 포함한 고정 궤적 16개</small></button>
-<button id="bounded"><span class="mono">B</span><b>가속도 제한</b><small>12 m/s² 이하 · 16종의 경로 256개</small></button>
+<div id="pools" aria-label="Trajectory set">
+<button id="shape"><span class="mono">A</span><b>Shapes</b><small>16 fixed paths with sharp turns</small></button>
+<button id="bounded"><span class="mono">B</span><b>Bounded acceleration</b><small>256 paths · 16 patterns · below 12 m/s²</small></button>
 </div>
-<nav class="tabs" aria-label="비교 범위"><button id="paired">Astra 포함 비교 <span id="count">96건</span></button><button id="cpu">PC 전체 조합 <span>4,608건</span></button></nav>
+<nav class="tabs" aria-label="Scope"><button id="paired">With Astra <span id="count">96 cases</span></button><button id="cpu">CPU grid <span>4,608 cases</span></button></nav>
 <p id="scope"></p>
 <div id="kpis" aria-live="polite"></div>
 <div id="lab" class="layout">
  <section class="card">
-  <div class="row"><h2>궤적 선택</h2><span class="mono">16 PATHS</span></div>
-  <p>경로별로 축척이 다릅니다. 빈 원은 출발점, 채운 원은 도착점입니다.</p>
+  <div class="row"><h2>Choose a path</h2><span class="mono">16 PATHS</span></div>
+  <p>Each path uses its own scale. Open circles mark the start and solid circles mark the end.</p>
   <div id="gallery"></div>
-  <p id="thumbnote">각 궤적에서 공통 조건 2개와 추가 조건 4개를 시험했습니다. 선택한 조건이 없는 궤적은 기본 잡음으로 전환됩니다.</p>
+  <p id="thumbnote">Each path has two shared conditions and four extra tests. If a test is missing, the display switches to nominal noise.</p>
  </section>
  <section class="card" id="focus">
   <div class="row"><h2 id="pathName"></h2><span class="mono" id="caseid"></span></div>
-  <div id="noiseList" aria-label="해당 궤적의 잡음 조건"></div>
+  <div id="noiseList" aria-label="Noise for selected path"></div>
   <div class="plot-grid">
-   <div class="plot">경로 · 북 ↑ 동 →<svg id="track" role="img" aria-label="정답 궤적과 레이더 관측"></svg></div>
-   <div class="plot"><span id="deltaTitle"></span><svg id="delta" role="img" aria-label="정답 기준 오차 벡터"></svg></div>
+   <div class="plot">Path · N ↑ E →<svg id="track" role="img" aria-label="True trajectory and radar observations"></svg></div>
+   <div class="plot"><span id="deltaTitle"></span><svg id="delta" role="img" aria-label="Error vectors centered on truth"></svg></div>
   </div>
   <div class="scrub">
-   <button id="play">재생</button><input type="range" min="0" max="50" value="50" id="time" aria-label="관측 시점"><output id="instant" for="time"></output><button id="end">마지막</button>
+   <button id="play">Play</button><input type="range" min="0" max="50" value="50" id="time" aria-label="Observation time"><output id="instant" for="time"></output><button id="end">End</button>
   </div>
   <div class="legend">
-    <span class="flex"><i class="actual"></i>정답</span><span class="flex"><i></i>관측</span><span class="flex direct"><i class="pin"></i>Astra Direct</span><span class="flex comp"><i class="cmp"></i><select id="compare" aria-label="비교 추정기"></select></span>
+    <span class="flex"><i class="actual"></i>Truth</span><span class="flex"><i></i>Returns</span><span class="flex direct"><i class="pin"></i>Astra Direct</span><span class="flex comp"><i class="cmp"></i><select id="compare" aria-label="Compare with"></select></span>
   </div>
-  <table><thead><tr><th id="measure"></th><th>동쪽</th><th>북쪽</th><th>오차 크기</th></tr></thead><tbody id="vectors"></tbody></table>
+  <table><thead><tr><th id="measure"></th><th>East</th><th>North</th><th>Error norm</th></tr></thead><tbody id="vectors"></tbody></table>
   <p id="caption"></p>
  </section>
 </div>
 <section id="heatcard" class="card" hidden>
- <div class="row"><h2>궤적별 잡음 영향</h2><select id="heatMethod" aria-label="색상표 추정기"></select></div>
- <p>숫자는 난수 시드 16개의 RMSE입니다. 열 번호는 아래 조건과 대응합니다. 칸을 누르면 해당 조합의 추정기 순위를 확인할 수 있습니다.</p>
+ <div class="row"><h2>Noise by trajectory</h2><select id="heatMethod" aria-label="Heatmap estimator"></select></div>
+ <p>Each cell shows RMSE over 16 seeds. Choose a cell to rank the estimators for that combination.</p>
  <div class="row small"><span id="scaleTitle"></span><div class="flex"><span id="minLegend"></span><i id="ramp"></i><span id="maxLegend"></span></div></div>
- <div id="heatBox" tabindex="0" aria-label="가로 스크롤이 가능한 오차표"><table id="heat"></table></div>
+ <div id="heatBox" tabindex="0" aria-label="Scrollable error matrix"><table id="heat"></table></div>
  <div id="noiseKey"></div>
 </section>
 <div class="layout" id="analysis">
  <section class="card">
-  <div class="row"><h2 id="rankTitle"></h2><select id="basis" aria-label="순위 표본 범위"></select></div>
+  <div class="row"><h2 id="rankTitle"></h2><select id="basis" aria-label="Ranking scope"></select></div>
   <p id="rankNote"></p><div id="ranking"></div>
  </section>
  <section class="card">
@@ -195,8 +195,8 @@ footer p{font-size:12px;margin-bottom:6px}
  </section>
 </div>
 <footer>
- <p>RMSE는 각 사례의 동쪽·북쪽 오차 크기를 제곱해 평균한 뒤 제곱근을 취한 값입니다. 값이 작을수록 정확합니다. 같은 궤적을 여러 조건에서 반복한 결과이므로 모든 사례가 독립적인 비행은 아닙니다.</p>
- <p>Astra Direct는 위치와 속도를 직접 출력했습니다. Astra Hybrid는 Astra가 정한 가중치로 등속·등가속·선회 EKF 결과를 합쳤습니다. 두 방식은 Codex CLI에서 실행했습니다. 실시간 추적 성능은 측정하지 않았습니다.</p>
+ <p>RMSE is the square root of the mean squared Euclidean error. Lower is better. Paths recur across conditions, so the windows are related.</p>
+ <p>Astra Direct estimates position and velocity. Hybrid supplies weights to combine CV, CA and CT estimates. Both ran through Codex CLI. This experiment scores endpoints offline.</p>
 </footer>
 </main>
 <script>
@@ -204,13 +204,13 @@ footer p{font-size:12px;margin-bottom:6px}
 const data=__NOISE_DATA__;
 let {paths,profiles,methods,cases,grid}=data;
 let limited=false;
-const $=id=>document.getElementById(id), round=n=>n.toFixed(2), num=i=>String(i+1).padStart(2,'0');
+const $=id=>document.getElementById(id), round=n=>n.toFixed(2), num=i=>String(i).padStart(2,'0');
 let direct=methods.indexOf('Astra Direct'), hybrid=methods.indexOf('Astra Hybrid');
 let byPath=paths.map((name,i)=>cases.filter(c=>c.m===i));
 let matrix=grid.flat(), cpuN=matrix[0].length, names=methods.slice(0,cpuN);
 const option=(s,label,value)=>s.add(new Option(label,value));
 const pressed=(el,yes)=>el.setAttribute('aria-pressed',String(yes));
-const title=()=>metric?'속도':'위치', unit=()=>metric?'m/s':'m';
+const title=()=>metric?'Velocity':'Position', unit=()=>metric?'m/s':'m';
 const label=()=>title()+' RMSE ('+unit()+')';
 const endpoint=c=>c.truth.at(-1);
 const error=(c,k)=>Math.hypot(...[2*metric,2*metric+1].map(j=>c.estimates[k][j]-endpoint(c)[j]));
@@ -276,21 +276,21 @@ function moveFrame(i){
   $('instant').textContent=current().rows[i][0].toFixed(1)+' s';
   plot(false);
 }
-function pause(){clearInterval(interval);interval=0;$('play').textContent='재생'}
+function pause(){clearInterval(interval);interval=0;$('play').textContent='Play'}
 function showCase(){
   const c=current(),t=endpoint(c);
   $('pathName').textContent=paths[m];
   $('caseid').textContent=c.id;
   $('noiseList').innerHTML=byPath[m].map(a=>'<button data-id="'+a.p+'" aria-pressed="'+active(a.p,p)+'">'+esc(profiles[a.p])+'</button>').join('');
   $('compare').value=compare;
-  $('deltaTitle').textContent='최종 '+title()+' 오차 · 정답 중심';
+  $('deltaTitle').textContent='Final '+title()+' error relative to truth';
   $('measure').textContent=title()+' ('+unit()+')';
   $('vectors').innerHTML=[-1,direct,compare].map(k=>{
     const v=k===-1?t:c.estimates[k], style=k===-1?'':k===direct?'direct':'comp';
-    return '<tr class="'+style+'"><td>'+esc(k===-1?'정답':methods[k])+'</td><td>'+round(v[2*metric])+'</td><td>'+round(v[2*metric+1])+'</td><td>'+(k===-1?'—':round(error(c,k)))+'</td></tr>';
+    return '<tr class="'+style+'"><td>'+esc(k===-1?'Truth':methods[k])+'</td><td>'+round(v[2*metric])+'</td><td>'+round(v[2*metric+1])+'</td><td>'+(k===-1?'—':round(error(c,k)))+'</td></tr>';
   }).join('');
   const missing=c.rows.filter(r=>r[1]===null).length;
-  $('caption').textContent='관측 '+(c.rows.length-missing)+'회 · 누락 '+missing+'회. 재생은 왼쪽 경로에만 적용됩니다. 오른쪽 오차와 표는 마지막 5초 시점 기준입니다.';
+  $('caption').textContent='Returns '+(c.rows.length-missing)+' · Missed '+missing+'. Playback moves the path only. The vectors and table always show the five-second endpoint.';
   moveFrame(frame);plot(true);
 }
 function kpis(){
@@ -298,7 +298,7 @@ function kpis(){
   const keys=cpu?ranked.slice(0,3).map(r=>r.k):[direct,hybrid,compare===hybrid?ranked.find(a=>a.k<cpuN).k:compare];
   $('kpis').innerHTML=keys.map(k=>{
     const i=ranked.findIndex(a=>a.k===k);
-    return '<div class="kpi"><div class="row"><b>'+esc(methods[k])+'</b><small>'+(i+1)+'위 / '+ranked.length+'</small></div>'+
+    return '<div class="kpi"><div class="row"><b>'+esc(methods[k])+'</b><small>'+(i+1)+' / '+ranked.length+'</small></div>'+
       '<div class="value '+(k===direct?'direct':k===compare&&!cpu?'comp':'')+'"><strong>'+round(ranked[i].v)+'</strong> <small>'+unit()+'</small></div></div>';
   }).join('');
 }
@@ -308,35 +308,35 @@ function ranking(){
     (basis==='path'?byPath[m]:basis==='profile'?cases.filter(c=>c.p===p):cases);
   const ranked=cpu?cpuScore(set):pairedScore(set);
   const n=set.length*(cpu?16:1), key=cpu?heatK:compare;
-  const scope=basis==='path'?paths[cpu?hm:m]:basis==='profile'?profiles[cpu?hp:p]:'전체';
+  const scope=basis==='path'?paths[cpu?hm:m]:basis==='profile'?profiles[cpu?hp:p]:'All';
   const hi=ranked.at(-1).v||1;
-  $('rankTitle').textContent=title()+' RMSE 순위';
-  $('rankNote').textContent=scope+' · '+n.toLocaleString('en-US')+'건 ('+unit()+'). 행을 누르면 '+(cpu?'오차표의 추정기가':'Astra와 비교할 추정기가')+' 바뀝니다.';
+  $('rankTitle').textContent=title()+' RMSE ranking';
+  $('rankNote').textContent=scope+' · '+n.toLocaleString('en-US')+' cases ('+unit()+'). Select a row to change '+(cpu?'the heatmap method':'the comparison method')+'.';
   $('ranking').innerHTML=ranked.map(({k,v},i)=>'<button class="bar '+(k===direct?'direct':k===key?'comp':'')+'" data-id="'+k+'" '+(k===direct?'disabled':'aria-pressed="'+active(k,key)+'"')+'>'+
-    '<span class="rankN">'+num(i)+'</span><strong>'+esc(methods[k])+'</strong><em><i style="width:'+v*100/hi+'%"></i></em><b>'+round(v)+'</b></button>').join('');
+    '<span class="rankN">'+num(i+1)+'</span><strong>'+esc(methods[k])+'</strong><em><i style="width:'+v*100/hi+'%"></i></em><b>'+round(v)+'</b></button>').join('');
 }
 function detail(){
-  $('detailUnit').textContent=cpu?label():title()+' 오차 ('+unit()+')';
+  $('detailUnit').textContent=cpu?label():title()+' error ('+unit()+')';
   if(cpu){
     $('detailTitle').textContent=paths[hm]+' · '+profiles[hp];
-    $('detailNote').textContent='선택한 한 조합에서 16개 시드로 계산한 결과입니다.';
+    $('detailNote').textContent='One selected combination over 16 seeds.';
     const scores=sort(grid[hm][hp].map(a=>a[metric]));
-    $('head').innerHTML='<tr><th>추정기</th><th>위치 (m)</th><th>속도 (m/s)</th></tr>';
+    $('head').innerHTML='<tr><th>Estimator</th><th>Position (m)</th><th>Velocity (m/s)</th></tr>';
     $('conditions').innerHTML=scores.map(({k})=>'<tr class="'+(k===heatK?'active':'')+'"><td><button data-id="'+k+'">'+esc(names[k])+'</button></td><td>'+round(grid[hm][hp][k][0])+'</td><td>'+round(grid[hm][hp][k][1])+'</td></tr>').join('');
     $('note').hidden=true;$('common').hidden=true;
   }else{
-    $('detailTitle').textContent=paths[m]+' · '+byPath[m].length+'개 조건';
-    $('detailNote').textContent='각 조건당 한 번의 마지막 시점 오차입니다. 조건을 누르면 위에서 관측값을 확인할 수 있습니다.';
-    $('head').innerHTML='<tr><th>잡음 조건</th><th class="direct">Astra Direct</th><th class="comp">'+esc(methods[compare])+'</th><th>최소 오차</th></tr>';
+    $('detailTitle').textContent=paths[m]+' · '+byPath[m].length+' conditions';
+    $('detailNote').textContent='One endpoint per condition. Select a condition to view the measurements above.';
+    $('head').innerHTML='<tr><th>Noise profile</th><th class="direct">Astra Direct</th><th class="comp">'+esc(methods[compare])+'</th><th>Lowest error</th></tr>';
     $('conditions').innerHTML=byPath[m].map(c=>'<tr class="'+(p===c.p?'active':'')+'"><td><button data-id="'+c.p+'">'+esc(profiles[c.p])+'</button></td><td class="direct">'+round(error(c,direct))+'</td><td class="comp">'+round(error(c,compare))+'</td><td>'+round(Math.min(...methods.map((_,k)=>error(c,k))))+'</td></tr>').join('');
     const base=byPath[m].find(c=>c.p===0),mix=byPath[m].find(c=>c.p===17);
     const show=k=>esc(methods[k])+'　'+round(error(base,k))+' → '+round(error(mix,k))+' '+unit();
     $('note').hidden=false;
     $('common').hidden=false;
     const overall=(k,noise)=>round(rms(cases.filter(c=>c.p===noise).map(c=>error(c,k))));
-    $('common').innerHTML='<h3>전체 16개 경로의 '+label()+'</h3><table><thead><tr><th>추정기</th><th>기준 잡음</th><th>복합 오류</th></tr></thead><tbody>'+
+    $('common').innerHTML='<h3>All 16 paths · '+label()+'</h3><table><thead><tr><th>Estimator</th><th>Nominal</th><th>Mixed</th></tr></thead><tbody>'+
       [...new Set([direct,hybrid,compare])].map(k=>'<tr><td>'+esc(methods[k])+'</td><td>'+overall(k,0)+'</td><td>'+overall(k,17)+'</td></tr>').join('')+'</tbody></table>';
-    $('note').innerHTML='<h3>기준 잡음에서 복합 오류로</h3><p class="direct">'+show(direct)+'</p><p class="comp">'+show(compare)+'</p><p>모든 궤적에서 두 조건을 함께 시험했습니다. 복합 오류에는 거리 드리프트, 연속 이상치와 마지막 관측 누락이 포함됩니다.</p>';
+    $('note').innerHTML='<h3>Nominal vs mixed errors</h3><p class="direct">'+show(direct)+'</p><p class="comp">'+show(compare)+'</p><p>Both conditions use the same paths. Mixed errors include drift, outliers and a final gap.</p>';
   }
 }
 function heat(){
@@ -345,9 +345,9 @@ function heat(){
   const shade=v=>(Math.log1p(v)-Math.log1p(lo))/(Math.log1p(hi)-Math.log1p(lo)||1);
   $('minLegend').textContent=round(lo);
   $('maxLegend').textContent=round(hi);
-  $('scaleTitle').textContent=names[heatK]+' · '+label()+' · 색 농도는 로그 척도';
+  $('scaleTitle').textContent=names[heatK]+' · '+label()+' · Log color scale';
   $('heatMethod').value=heatK;
-  $('heat').innerHTML='<thead><tr><th>궤적 / 잡음</th>'+profiles.map((s,j)=>'<th title="'+esc(s)+'" class="'+(j===hp?'active':'')+'">'+num(j)+'</th>').join('')+'</tr></thead>'+
+  $('heat').innerHTML='<thead><tr><th>Path / Noise</th>'+profiles.map((s,j)=>'<th title="'+esc(s)+'" class="'+(j===hp?'active':'')+'">'+num(j)+'</th>').join('')+'</tr></thead>'+
     '<tbody>'+grid.map((row,i)=>'<tr><th class="'+(i===hm?'active':'')+'">'+esc(paths[i])+'</th>'+row.map((cell,j)=>{
       const v=cell[heatK][metric],z=shade(v),bg=[233,242,253].map((x,a)=>Math.round(x+z*([16,61,141][a]-x))).join(',');
       const descr=esc(paths[i]+' · '+profiles[j]+' · '+round(v)+' '+unit());
@@ -359,9 +359,9 @@ function render(){
   pressed($('position'),metric===0);pressed($('velocity'),metric===1);
   pressed($('paired'),!cpu);pressed($('cpu'),cpu);
   $('lab').hidden=cpu;$('heatcard').hidden=!cpu;
-  $('scope').textContent=(limited?'가속도 제한':'형태별 시험')+'  /  '+(cpu?
-    'PC 추정기 '+cpuN+'종 · 궤적 16종 × 잡음 18개 × 시드 16개 · 전체 '+title()+' RMSE 상위 3개 · Astra 제외':
-    '추정기 '+methods.length+'종 · 궤적 16개 × 조건 '+byPath[0].length+'개 · 같은 '+cases.length+'건의 전체 '+title()+' RMSE');
+  $('scope').textContent=(limited?'Bounded acceleration':'Shapes')+'  /  '+(cpu?
+    'CPU grid · '+cpuN+' methods · 16 paths × 18 profiles × 16 seeds · '+title()+' RMSE · top 3 CPU methods':
+    'Paired panel · '+methods.length+' methods · 16 paths × '+byPath[0].length+' profiles · '+cases.length+' windows · '+title()+' RMSE');
   kpis();
   if(cpu)heat();
   else{
@@ -419,7 +419,7 @@ $('end').onclick=()=>{pause();moveFrame(50)};
 $('play').onclick=()=>{
   if(interval){pause();return}
   if(frame===50)moveFrame(0);
-  $('play').textContent='멈춤';
+  $('play').textContent='Pause';
   interval=setInterval(()=>{moveFrame(frame+1);if(frame===50)pause()},100);
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -437,9 +437,9 @@ function switchPool(next){
   heatK=Math.max(names.indexOf(previousHeat),0);
   if(!byPath[m].some(c=>c.p===p))p=0;
   frame=50;
-  $('count').textContent=cases.length+'건';
-  $('thumbnote').textContent=limited?'각 그림은 Astra에 입력한 한 경로입니다. 기준 잡음과 복합 오류에서 같은 경로를 비교했습니다.':
-    '각 궤적에서 공통 조건 2개와 추가 조건 4개를 시험했습니다. 선택한 조건이 없는 궤적은 기준 잡음으로 전환됩니다.';
+  $('count').textContent=cases.length+' cases';
+  $('thumbnote').textContent=limited?'Each plot is a track sent to Astra under both nominal and mixed conditions.':
+    'Each path has two shared profiles and four extras. Missing profiles default to nominal noise.';
   $('compare').options.length=0;
   $('heatMethod').options.length=0;
   methods.forEach((s,i)=>{if(i!==direct)option($('compare'),s,i);if(i<cpuN)option($('heatMethod'),s,i)});
@@ -449,7 +449,7 @@ function switchPool(next){
 $('shape').onclick=()=>switchPool(false);
 $('bounded').onclick=()=>switchPool(true);
 $('pools').hidden=!data.bounded;
-[['표본 전체','all'],['선택한 궤적','path'],['선택한 잡음','profile']].forEach(([s,v])=>option($('basis'),s,v));
+[['All windows','all'],['Selected path','path'],['Selected noise','profile']].forEach(([s,v])=>option($('basis'),s,v));
 switchPool(false);
 new ResizeObserver(redraw).observe($('track'));
 </script>

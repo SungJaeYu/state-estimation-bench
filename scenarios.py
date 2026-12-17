@@ -16,26 +16,26 @@ from targets import (
 )
 
 LABELS = (
-    "직진 100 m/s",
-    "직진 200 m/s",
-    "직진 300 m/s",
-    "선회 1°/s",
-    "선회 2°/s",
-    "선회 4°/s",
-    "S자 반전",
-    "가속 2 m/s²",
-    "감속 5 m/s²",
-    "선회율 증가",
+    "Straight 100 m/s",
+    "Straight 200 m/s",
+    "Straight 300 m/s",
+    "Turn 1°/s",
+    "Turn 2°/s",
+    "Turn 4°/s",
+    "S-turn reversal",
+    "Accelerate 2 m/s²",
+    "Brake 5 m/s²",
+    "Increasing turn rate",
 )
 ENDS = (15, 15, 15, 24, 24, 24, 33, 25, 53, 19)
 STRESS = ("gap", "spike", "burst", "irregular", "compound", "wrap")
-STRESS_KO = (
-    "마지막 1초 누락",
-    "단일 이상치",
-    "연속 이상치",
-    "불규칙 주기",
-    "가속·좌우 선회",
-    "방위각 경계",
+STRESS_LABELS = (
+    "Final 1 s gap",
+    "Single outlier",
+    "Outlier burst",
+    "Irregular timing",
+    "Acceleration and turns",
+    "Bearing wrap",
 )
 SR, SA = 10.0, 0.01
 
@@ -70,7 +70,7 @@ def make_case(i, trial=0, seconds=5, noise=1.0):
     condition = "nominal" if j < 10 else STRESS[j - 10]
     k = j if j < 10 else 5
     seed = 61501 + trial * 100 + (i if j < 10 or j >= 14 else 10 + north)
-    label = (LABELS[k] if j < 10 else STRESS_KO[j - 10]) + (" · 북" if north else " · 동")
+    label = (LABELS[k] if j < 10 else STRESS_LABELS[j - 10]) + (" · North" if north else " · East")
     motion = scenario_maneuver(MANEUVER_NAMES[k], outbound=bool(north))
     end = ENDS[k]
     if condition == "compound":
@@ -85,7 +85,7 @@ def make_case(i, trial=0, seconds=5, noise=1.0):
         )
         end = 15
     elif condition == "wrap":
-        label = STRESS_KO[-1] + (" · 서향" if north else " · 동향")
+        label = STRESS_LABELS[-1] + (" · Westbound" if north else " · Eastbound")
         sign = -1 if north else 1
         motion = SegmentedScenario(
             Target(1, -2500 * sign, -4000, 200 * sign, 0), [MotionSegment(40, 0)]

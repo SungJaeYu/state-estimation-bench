@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 510" width="1160" height="510" role="img">
+<title>Five-second forecast on trajectory 11, and pooled RMSE with and without this trajectory</title>
+<rect width="1160" height="510" rx="16" fill="#091923"/>
+<text x="30" y="41" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#aac2d0" font-weight="700" text-anchor="start">PATH 11   /   MIXED ERRORS</text>
+<path d="M30 70L415 70" stroke="#244151" stroke-width="1"/>
+<path d="M30 70L30 457" stroke="#244151" stroke-width="1"/>
+<path d="M30 113L415 113" stroke="#244151" stroke-width="1"/>
+<path d="M72 70L72 457" stroke="#244151" stroke-width="1"/>
+<path d="M30 156L415 156" stroke="#244151" stroke-width="1"/>
+<path d="M114 70L114 457" stroke="#244151" stroke-width="1"/>
+<path d="M30 199L415 199" stroke="#244151" stroke-width="1"/>
+<path d="M156 70L156 457" stroke="#244151" stroke-width="1"/>
+<path d="M30 242L415 242" stroke="#244151" stroke-width="1"/>
+<path d="M198 70L198 457" stroke="#244151" stroke-width="1"/>
+<path d="M30 285L415 285" stroke="#244151" stroke-width="1"/>
+<path d="M240 70L240 457" stroke="#244151" stroke-width="1"/>
+<path d="M30 328L415 328" stroke="#244151" stroke-width="1"/>
+<path d="M282 70L282 457" stroke="#244151" stroke-width="1"/>
+<path d="M30 371L415 371" stroke="#244151" stroke-width="1"/>
+<path d="M324 70L324 457" stroke="#244151" stroke-width="1"/>
+<path d="M30 414L415 414" stroke="#244151" stroke-width="1"/>
+<path d="M366 70L366 457" stroke="#244151" stroke-width="1"/>
+<path d="M30 457L415 457" stroke="#244151" stroke-width="1"/>
+<path d="M408 70L408 457" stroke="#244151" stroke-width="1"/>
+<circle cx="252.01" cy="402.90" r="3.2" fill="#8eacc0"/>
+<circle cx="252.73" cy="390.22" r="3.2" fill="#8eacc0"/>
+<circle cx="249.82" cy="434.35" r="3.2" fill="#8eacc0"/>
+<circle cx="245.14" cy="449.49" r="3.2" fill="#8eacc0"/>
+<circle cx="243.89" cy="447.29" r="3.2" fill="#8eacc0"/>
+<circle cx="242.77" cy="437.09" r="3.2" fill="#8eacc0"/>
+<circle cx="246.45" cy="408.03" r="3.2" fill="#8eacc0"/>
+<circle cx="237.64" cy="429.18" r="3.2" fill="#8eacc0"/>
+<circle cx="243.17" cy="406.91" r="3.2" fill="#8eacc0"/>
+<circle cx="233.62" cy="440.66" r="3.2" fill="#8eacc0"/>
+<circle cx="238.86" cy="395.19" r="3.2" fill="#8eacc0"/>
+<circle cx="229.03" cy="435.74" r="3.2" fill="#8eacc0"/>
+<circle cx="232.40" cy="437.35" r="3.2" fill="#8eacc0"/>
+<circle cx="228.54" cy="411.30" r="3.2" fill="#8eacc0"/>
+<circle cx="230.36" cy="422.49" r="3.2" fill="#8eacc0"/>
+<circle cx="228.38" cy="371.12" r="3.2" fill="#8eacc0"/>
+<circle cx="227.78" cy="358.96" r="3.2" fill="#8eacc0"/>
+<circle cx="227.40" cy="403.25" r="3.2" fill="#8eacc0"/>
+<circle cx="227.48" cy="334.73" r="3.2" fill="#8eacc0"/>
+<circle cx="227.85" cy="327.85" r="3.2" fill="#8eacc0"/>
+<circle cx="223.30" cy="347.13" r="3.2" fill="#8eacc0"/>
+<circle cx="221.69" cy="362.24" r="3.2" fill="#8eacc0"/>
+<circle cx="221.43" cy="352.86" r="3.2" fill="#8eacc0"/>
+<circle cx="223.33" cy="314.67" r="3.2" fill="#8eacc0"/>
+<circle cx="220.32" cy="328.24" r="3.2" fill="#8eacc0"/>
+<circle cx="218.48" cy="316.51" r="3.2" fill="#8eacc0"/>
+<circle cx="212.71" cy="352.92" r="3.2" fill="#8eacc0"/>
+<circle cx="214.09" cy="344.99" r="3.2" fill="#8eacc0"/>
+<circle cx="217.00" cy="308.71" r="3.2" fill="#8eacc0"/>
+<circle cx="213.11" cy="318.74" r="3.2" fill="#8eacc0"/>
+<circle cx="205.08" cy="324.01" r="3.2" fill="#8eacc0"/>
+<circle cx="214.09" cy="305.30" r="3.2" fill="#8eacc0"/>
+<circle cx="204.33" cy="313.71" r="3.2" fill="#8eacc0"/>
+<circle cx="233.15" cy="228.14" r="3.2" fill="#8eacc0"/>
+<circle cx="231.33" cy="206.05" r="3.2" fill="#8eacc0"/>
+<circle cx="226.25" cy="222.10" r="3.2" fill="#8eacc0"/>
+<circle cx="203.79" cy="343.96" r="3.2" fill="#8eacc0"/>
+<circle cx="201.83" cy="290.23" r="3.2" fill="#8eacc0"/>
+<polyline points="248.86,440.44 247.60,436.95 246.35,433.47 245.09,429.98 243.84,426.49 242.58,423.00 241.32,419.52 240.06,416.03 238.80,412.54 237.53,409.06 236.27,405.58 234.99,402.09 233.72,398.61 232.45,395.13 231.17,391.65 229.91,388.17 228.64,384.68 227.38,381.19 226.14,377.70 224.90,374.21 223.67,370.71 222.46,367.21 221.26,363.70 220.06,360.19 218.87,356.68 217.69,353.16 216.51,349.65 215.32,346.14 214.12,342.63 212.92,339.12 211.71,335.62 210.48,332.12 209.24,328.62 208.00,325.13 206.74,321.64 205.48,318.16 204.21,314.68 202.93,311.19 201.66,307.71 200.39,304.23 199.12,300.75 197.85,297.27 196.58,293.78 195.32,290.30 194.06,286.81 192.80,283.32 191.54,279.83 190.29,276.35 189.03,272.86 187.78,269.37 186.52,265.88" fill="none" stroke="#f4f7fa" stroke-width="3" stroke-dasharray="none"/>
+<polyline points="186.52,265.88 185.26,262.39 184.01,258.91 182.75,255.42 181.50,251.93 180.24,248.44 178.98,244.96 177.72,241.47 176.46,237.98 175.19,234.50 173.93,231.02 172.65,227.53 171.38,224.05 170.11,220.57 168.83,217.09 167.56,213.61 166.30,210.12 165.04,206.63 163.80,203.14 162.56,199.65 161.33,196.15 160.12,192.65 158.92,189.14 157.72,185.63 156.53,182.12 155.35,178.60 154.17,175.09 152.98,171.58 151.78,168.07 150.58,164.56 149.37,161.06 148.14,157.56 146.90,154.06 145.66,150.57 144.40,147.08 143.14,143.60 141.87,140.12 140.59,136.64 139.32,133.15 138.05,129.67 136.78,126.19 135.51,122.71 134.24,119.22 132.98,115.74 131.72,112.25 130.46,108.76 129.20,105.28 127.95,101.79 126.69,98.30 125.44,94.81 124.18,91.32" fill="none" stroke="#f4f7fa" stroke-width="3" stroke-dasharray="6 6"/>
+<circle cx="124.18" cy="91.32" r="6" fill="#f4f7fa"/>
+<text x="30" y="98" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#f4f7fa" font-weight="400" text-anchor="start">Truth</text>
+<path d="M152.594 108.02199999999999L247 108.02199999999999" stroke="#58e5c5" stroke-width="2"/>
+<circle cx="143.59" cy="108.02" r="7" fill="#58e5c5"/>
+<text x="257" y="114.02199999999999" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#58e5c5" font-weight="700" text-anchor="start">Direct</text>
+<path d="M147.316 196.8016L247 196.8016" stroke="#ffae78" stroke-width="2"/>
+<circle cx="138.32" cy="196.80" r="7" fill="#ffae78"/>
+<text x="257" y="202.8016" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#ffae78" font-weight="700" text-anchor="start">Projection</text>
+<circle cx="186.52" cy="265.88" r="5" fill="#f4f7fa"/>
+<text x="207" y="271.8827394" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#aac2d0" font-weight="400" text-anchor="start">Cutoff</text>
+<path d="M48 430L139.0 430" stroke="#aac2d0" stroke-width="3"/>
+<text x="48" y="418" font-family="DejaVu Sans, sans-serif" font-size="16" fill="#aac2d0" font-weight="400" text-anchor="start">500 m</text>
+<text x="31" y="489" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#aac2d0" font-weight="400" text-anchor="start">Dots show returns. Dashes show truth after cutoff.</text>
+<path d="M446 29L446 482" stroke="#244151" stroke-width="1"/>
+<text x="484" y="49" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#aac2d0" font-weight="700" text-anchor="start">POSITION RMSE   /   FIVE SECONDS AHEAD</text>
+<text x="482" y="109" font-family="DejaVu Sans, sans-serif" font-size="36" fill="#f4f7fa" font-weight="700" text-anchor="start">One path changed the winner</text>
+<text x="484" y="151" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#aac2d0" font-weight="400" text-anchor="start">Astra forecast vs. projecting its first state estimate</text>
+<text x="912" y="228" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#58e5c5" font-weight="700" text-anchor="end">Direct</text>
+<text x="1119" y="228" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#ffae78" font-weight="700" text-anchor="end">Projection</text>
+<path d="M484 252L1123 252" stroke="#244151" stroke-width="1"/>
+<text x="484" y="292" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#f4f7fa" font-weight="700" text-anchor="start">All 16 paths</text>
+<text x="912" y="292" font-family="DejaVu Sans, sans-serif" font-size="27" fill="#58e5c5" font-weight="700" text-anchor="end">143.07 m</text>
+<text x="1119" y="292" font-family="DejaVu Sans, sans-serif" font-size="27" fill="#ffae78" font-weight="700" text-anchor="end">166.14 m</text>
+<path d="M484 335L1123 335" stroke="#244151" stroke-width="1"/>
+<text x="484" y="375" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#f4f7fa" font-weight="700" text-anchor="start">Without path 11</text>
+<text x="912" y="375" font-family="DejaVu Sans, sans-serif" font-size="27" fill="#58e5c5" font-weight="700" text-anchor="end">145.34 m</text>
+<text x="1119" y="375" font-family="DejaVu Sans, sans-serif" font-size="27" fill="#ffae78" font-weight="700" text-anchor="end">133.63 m</text>
+<path d="M484 413L1123 413" stroke="#244151" stroke-width="1"/>
+<text x="484" y="451" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#aac2d0" font-weight="400" text-anchor="start">Both noise profiles stay paired. Lower values are better.</text>
+<text x="484" y="483" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#aac2d0" font-weight="400" text-anchor="start">The main comparison includes all 32 inputs.</text>
+</svg>

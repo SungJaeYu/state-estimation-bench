@@ -1,0 +1,494 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Radar estimation and forecasts · State Estimation Bench</title>
+<style>
+:root{color-scheme:dark;--ink:#08151f;--panel:#102532;--grid:#294451;--rule:#23404c;--txt:#f7f5eb;--dim:#acbfcb;--sea:#59e5c6;--hot:#ffad77;--hi:#1d3947;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--txt);font:15px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:normal;overflow-wrap:anywhere;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}b,strong{font-weight:700}
+main{max-width:1240px;margin:auto;padding:0 32px 32px}
+.flex,header,footer,.pair,.split,.brand,.status{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.split{justify-content:space-between}
+header{border-bottom:1px solid var(--grid);padding:18px 0}
+.brand{color:var(--txt);font:600 12px/1.2 var(--mono);letter-spacing:.105em;text-transform:uppercase;gap:10px}
+.status{font-size:13px;color:var(--dim);gap:7px}
+.status strong{font:600 14px/1 var(--mono);color:var(--sea)}
+#progress{width:84px;background:var(--grid);height:5px;border-radius:5px;overflow:hidden}
+#progress span{display:block;background:var(--sea);height:100%}
+.hero{padding:27px 0 21px;align-items:flex-end}
+h1{font-size:clamp(28px,3.6vw,43px);line-height:1.26;letter-spacing:-.055em}
+h2{font-size:clamp(19px,2vw,24px);line-height:1.4;letter-spacing:-.04em}
+h3{font-size:17px;letter-spacing:-.035em}
+.hero p,p.help,.muted,small{color:var(--dim)}
+.hero p{margin-top:8px;max-width:65em;font-size:14px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--grid);border-radius:7px;background:var(--panel);padding:8px 12px;letter-spacing:inherit;max-width:100%;min-width:0}
+button:hover,select:hover{background-color:var(--hi)}
+button:focus-visible,#ranking:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button:disabled{cursor:default;opacity:.66}select option{background:var(--panel);color:var(--txt)}
+[hidden]{display:none!important}
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--grid);gap:5px}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:12px 3px;display:flex;align-items:center;justify-content:center;gap:11px;color:var(--dim);font-weight:650;background:none}
+nav span,.smallnum{font:500 12px/1.2 var(--mono);opacity:.85}
+nav button[aria-pressed=true]{border-bottom-color:var(--sea);color:var(--sea);background:linear-gradient(0deg,#103331,transparent)}
+#context{padding:23px 0 18px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#context p{font-size:14px;color:var(--dim);margin-top:6px;max-width:780px}
+#profiles{display:flex;gap:0;background:var(--panel);padding:4px;border-radius:9px}
+#profiles button{padding:7px 14px;border:0;font-size:14px;font-weight:650;color:var(--dim);border-radius:6px}
+#profiles [aria-pressed=true]{background:#27505b;color:#fff}
+#profiles button:disabled{opacity:.42}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:15px;overflow:hidden;min-width:0}
+.content{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:stretch;gap:15px}
+.pad{padding:21px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(137px,1fr));gap:10px}
+.filters label{display:flex;flex-direction:column;min-width:0;font-size:12px;color:var(--dim);gap:6px;font-weight:500}
+.filters label span{display:flex;gap:6px;align-items:center}
+.filters select,.picker{width:100%;padding:9px 8px;background:var(--ink);font-size:14px;color:var(--txt);font-weight:600;text-overflow:ellipsis}
+.dot{display:inline-block;width:9px;height:9px;background:var(--sea);vertical-align:middle;border-radius:2px;flex:none}
+.dot.other{background:var(--hot);border-radius:100%}
+#summary{padding:23px 0 14px}
+#summary h3{font-size:20px;line-height:1.38;letter-spacing:-.035em}
+#summary h3 span{color:var(--sea)}
+#summary p,.help,.tableNote{font-size:13px;margin-top:5px}
+#summary p,.tableNote{color:var(--dim)}
+#chart{--name:96px;--num:77px;display:grid;gap:4px}
+#chart .crow{display:grid;align-items:center;gap:8px;grid-template-columns:var(--name) minmax(0,1fr) var(--num);width:100%;padding:10px 9px;letter-spacing:0;font-size:14px;line-height:1.4;border:1px solid transparent;text-align:left;background-color:transparent}
+#chart .crow:hover{background:var(--hi)}
+#chart .crow[aria-pressed=true]{background:#1a3a44;border-color:#457582}
+.cname{font-weight:650;letter-spacing:-.035em}
+.cname small{display:block;letter-spacing:0;font-size:11px;font-weight:500}
+.axes{display:flex;justify-content:space-between;font:12px/1 var(--mono);color:var(--dim);margin:3px calc(var(--num) + 14px) 0 calc(var(--name) + 15px)}
+.measure{display:grid;gap:6px;align-items:center}
+.measure i{height:15px;background:#223f4d;display:flex;align-items:stretch;border-radius:1px 4px 4px 1px}
+.measure i span{display:block;border-radius:inherit;background:var(--sea)}
+.measure i:nth-child(2) span{background:var(--hot)}
+.measure i.missing{background:none;align-self:center;border-top:1px dashed #4a6572;height:1px;margin:7px 0}
+.measure.single i{height:18px;margin:3px 0}
+.weights{color:var(--sea);font:600 14px/1 var(--mono);display:grid;text-align:right;gap:7px}
+.weights span:nth-child(2){color:var(--hot)}
+.charttip{font-size:12px;margin:15px 0 0;color:var(--dim)}
+#details .split{align-items:center;padding-bottom:12px;gap:7px}
+#details h3{max-width:100%;line-height:1.3}
+#details .tag{font:500 12px/1.4 var(--mono);color:var(--dim)}
+#selected{font-size:14px;line-height:1.6;padding:10px 0 13px;border-top:1px solid var(--grid)}
+#selected b{color:var(--sea);white-space:nowrap}
+.overflow{max-width:100%;overflow:auto;overscroll-behavior-x:contain}
+.listbox{max-height:370px}
+table{width:100%;text-align:right;border-collapse:separate;border-spacing:0;font:14px/1.4 var(--mono);letter-spacing:-.02em}
+th,td{padding:9px 6px;white-space:nowrap;border-bottom:1px solid var(--grid)}
+th{font:600 12px system-ui,sans-serif;color:var(--dim);letter-spacing:-.02em}
+thead th{position:sticky;top:0;background:var(--panel);z-index:1}
+tbody th,thead th:first-child{text-align:left}
+tbody th{color:var(--txt);font:600 13px/1.5 system-ui,sans-serif;white-space:normal;min-width:105px}
+tbody th .dot{margin-right:6px}
+.aa td,.aa th{color:var(--sea)}.bb td,.bb th{color:var(--hot)}
+td.current{background:#1a3845}
+#details .rankings{table-layout:auto}
+#details .rankings th:nth-child(1),#details .rankings td:nth-child(1){color:var(--dim);font-size:12px;text-align:center;width:32px;min-width:20px}
+#details .rankings th:nth-child(2){text-align:left}
+#details .rankings td:nth-child(3){font-weight:bold}
+#more{margin-top:15px}
+#more .overflow{margin-top:15px;max-height:340px}
+#more p{margin-top:6px}
+#more th,#more td{padding:10px 14px}
+#more td{font-size:14px}
+#more tbody th{min-width:124px}
+#more .spreadbar{display:inline-block;vertical-align:middle;width:75px;height:8px;background:var(--grid);border-radius:2px;overflow:hidden;margin-right:9px}
+.to-case{font:600 13px system-ui,sans-serif;color:var(--sea);padding:6px 9px}
+.spreadbar i{height:100%;display:block;background:var(--sea)}
+.notices{font-size:13px;color:var(--dim);margin:16px 0 4px;line-height:1.75}
+.notices strong{color:var(--txt);font-weight:600;margin-right:7px}
+.notice{padding:13px 16px;background:#392a21;border-left:3px solid var(--hot);color:#f9dac2;font-size:13px;margin-bottom:15px}
+#empty{padding:30px 22px}
+#empty p{color:var(--dim);margin-top:6px}
+details{font-size:14px;color:var(--dim);margin-top:14px;border-top:1px solid var(--grid);padding:15px 0}
+summary{color:var(--txt);font-weight:600;cursor:pointer}
+details p{margin:10px 0}
+details b{color:var(--txt)}
+footer{padding-top:14px;border-top:1px solid var(--grid);color:var(--dim);font-size:12px}
+#csv{font-size:13px;display:flex;align-items:center;gap:8px;line-height:1.6;font-weight:550}
+.rule{border-bottom:1px solid var(--grid)}
+@media(max-width:990px){
+ .content{grid-template-columns:minmax(0,1fr)}#context{grid-template-columns:minmax(0,1fr)}
+ #profiles{justify-self:start}.listbox{max-height:322px}
+}
+@media(max-width:600px){
+ main{padding:0 15px 24px}header{padding:14px 0;gap:9px}.brand{font-size:11px}
+ .brand svg{width:26px;height:26px}.status{font-size:12px}
+ .hero{padding:21px 0 16px}.hero p{font-size:13px}.hero h1{font-size:29px}
+ nav{gap:1px}nav span{display:none}nav button{padding:10px 0;font-size:13px;letter-spacing:-.05em}
+ #context{padding:19px 0 14px;gap:11px}#context p{font-size:13px}#profiles{justify-self:stretch}#profiles button{flex:1;padding:8px 4px;font-size:13px}
+ .pad{padding:15px 13px}.filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .filters label:last-child:nth-child(3){grid-column:1/-1}
+ .filters select,.picker{font-size:14px;padding:9px 5px}#summary h3{font-size:18px}
+ #chart{--name:76px;--num:62px}.axes{font-size:11px}
+ #chart .crow{gap:6px;padding:10px 5px;font-size:13px}.weights{font-size:13px}
+ #more td,#more th{padding:9px}.charttip{font-size:12px}
+ .listbox th,.listbox td{padding:9px 4px;font-size:12px}
+ .listbox tbody th{min-width:94px}
+ #details .rankings th:nth-child(1),#details .rankings td:nth-child(1){width:25px}
+ #more .spreadbar{display:none}
+}
+@media(max-width:365px){main{padding-left:10px;padding-right:10px}.pad{padding:13px 9px}nav button{font-size:12px}#chart{--name:69px;--num:58px}#chart .crow{font-size:12px;gap:5px;padding:9px 3px}}
+@media print{.content{display:block}.overflow,.listbox,#more .overflow{overflow:visible;max-height:none}.panel{break-inside:avoid;margin-bottom:12px}#csv{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media(max-width:600px){nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav button{font-size:11px;padding:10px 0;letter-spacing:-.03em}#profiles button{padding:6px 4px;font-size:12px}.filters{grid-template-columns:minmax(0,1fr)}#pickA,#pickB{grid-column:1/-1}#chart{--name:75px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="14" stroke="#59e5c6" stroke-width="2" stroke-dasharray="80 8" transform="rotate(-23 17 17)"/><circle cx="17" cy="17" r="8" stroke="#6c9baf" stroke-width="1.7"/><path d="M17 17L32 5" stroke="#f7f5eb" stroke-width="2"/><circle cx="17" cy="17" r="2.5" fill="#f7f5eb"/><circle cx="8" cy="11" r="2" fill="#ffad77"/></svg>State Estimation Bench</div>
+ <div class="status" id="status"></div>
+</header>
+<section class="hero">
+ <h1>Radar state estimation and forecasting</h1>
+ <p>Explore 16 synthetic paths sampled at 10 Hz. The first four studies score the state at the end of the window. The fifth scores future positions.</p>
+</section>
+<nav id="nav" aria-label="Select a study"></nav>
+<section id="context">
+ <div><h2 id="question"></h2><p id="intro"></p></div>
+ <div id="profiles" role="group" aria-label="Noise conditions"></div>
+</section>
+<div id="incomplete" class="notice" hidden></div>
+<div id="empty" class="panel" hidden><h3>No complete sample is available yet.</h3><p>Only complete groups are scored. Missing values stay blank.</p></div>
+<section class="content" id="content">
+ <div class="panel pad">
+  <div class="filters">
+   <label id="pickA"><span><i class="dot"></i>Method</span><select id="methodA"></select></label>
+   <label id="pickB"><span><i class="dot other"></i>Compare with</span><select id="methodB"></select></label>
+   <label><span>Metric</span><select id="metric"></select></label>
+  </div>
+  <div id="summary" aria-live="polite"></div>
+  <div id="chart" aria-label="Results by condition" role="group"></div>
+  <p class="charttip" id="hint"></p>
+ </div>
+ <div id="details" class="panel pad">
+  <div class="split"><h3 id="selectedName"></h3><span class="tag" id="n"></span></div>
+  <div id="selected" aria-live="polite"></div>
+  <div class="overflow listbox" id="ranking" role="region" tabindex="0" aria-label="Measurements by condition"></div>
+  <div class="tableNote" id="note"></div>
+ </div>
+</section>
+<section id="caseDetail" class="panel pad" style="margin-top:15px" hidden></section>
+<section id="more" class="panel pad" hidden></section>
+<div class="notices" id="methodology"></div>
+<details>
+ <summary>Did one path change the forecast ranking?</summary>
+ <p>We removed each path and both of its noise conditions in turn. In 15 of the 16 comparisons Astra Forecast led at all three horizons. When we left out path 11, projecting the first Astra state at constant velocity took first place at all three.</p>
+ <p>With mixed errors on path 11, the five-second miss was 140.70 m for the direct forecast and 584.73 m for the projection. The main results retain all 32 inputs. There was one forecast per input.</p>
+</details>
+<details>
+ <summary>How much did the choice of reply matter?</summary>
+ <p>We drew one of five replies for each of the 32 inputs. Astra Direct beat the fixed Transformer score of 43.73 m in 11,032 of 50,000 combinations (22.06%). This fraction describes the collected replies only.</p>
+ <p>Averaging coordinates across five replies gave 45.50 m. The coordinate median gave 46.62 m. Both cost five calls per input, so the single-call ranking excludes them.</p>
+</details>
+<details>
+ <summary>How stable was the High vs Xhigh comparison?</summary>
+ <p>Xhigh reduced position RMSE by 0.044 m but was closer on only 15 of 32 inputs. Removing one path at a time, High led on position eight times, Xhigh seven and Medium once. High led on velocity in all 16 checks.</p>
+ <p>Median CLI time was 58.6 s on High and 97.4 s on Xhigh. Each setting used one reply per input. Variation between calls can affect this comparison.</p>
+</details>
+<details>
+ <summary>How stable was the first 0.51 m lead?</summary>
+ <p>Position RMSE was 43.22 m for Astra Direct and 43.73 m for the Transformer. We resampled the 16 paths 50,000 times, keeping both noise profiles together.</p>
+ <p>The middle 95% of differences in RMSE (Astra minus Transformer) spanned <b>−13.26 ~ +11.08 m</b>. The range was +2.52 to +6.29 m under nominal noise and −20.72 to +14.98 m under mixed errors. Negative values favor Astra.</p>
+ <p>This check varies path composition while reusing the same replies.</p>
+</details>
+<details>
+ <summary>Separate pilot · four inputs</summary>
+ <p>Cases C03, C11, C21 and C25 from the original benchmark do not enter the rankings above.</p>
+ <div class="overflow"><table><thead><tr><th>Setting</th><th>Position RMSE (m)</th><th>Velocity RMSE (m/s)</th><th>Median latency (s)</th></tr></thead>
+ <tbody><tr><td>Low</td><td>29.32</td><td>24.48</td><td>22.28</td></tr><tr><td>Medium</td><td>26.30</td><td>25.54</td><td>34.58</td></tr><tr><td>Medium repeat</td><td>15.03</td><td>16.52</td><td>30.28</td></tr><tr><td>High</td><td>20.07</td><td>15.93</td><td>87.49</td></tr></tbody></table></div>
+ <p>Repeating Medium changed the result more than switching from the first Medium run to High. Four cases are too few for a general ranking.</p>
+</details>
+<details>
+ <summary>Scoring and limitations</summary>
+ <p><b>Inputs and time</b> Each synthetic 2D path provides time, range, bearing and nominal noise levels. All history lengths end at t = 5 s. Two profiles across 16 paths give 32 inputs. The sample size n counts input windows.</p>
+ <p><b>Errors</b> Each error is the Euclidean distance in two dimensions. RMSE is the square root of the mean squared error. P95 is the 95th percentile of position error. Lower is better. Combined scores pool all windows.</p>
+ <p><b>Noise</b> Nominal standard deviations are 10 m and 0.01 rad. Mixed errors amplify noise by 1.6, add ±7 m/s of range drift, three consecutive outliers, scattered misses and a final half-second gap.</p>
+ <p><b>Latency</b> Times cover startup, communication, queueing and generation. Concurrent calls and service load affect these medians. CPU processing time is outside this comparison.</p>
+ <p><b>Methods</b> Repeats include Astra Hybrid (18 methods). History and ablation exclude Hybrid (17). Gated CT was added after inspecting earlier errors.</p>
+ <p><b>Random seeds</b> The original particle filter and sensor shared a seed. Separating them left all 15 Astra position ranks unchanged. Only the fifth nominal velocity rank changed, from 12th to 11th. The tables retain the original PF.</p>
+ <p><b>Scope</b> Offline endpoint scores on synthetic data cannot establish real-time tracking performance. Dashes indicate missing or inapplicable measurements.</p>
+</details>
+<footer><span>Synthetic radar · Offline evaluation · GPT-6.3-Astra</span><button id="csv" type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 1v10m-4-4 4 4 4-4M2 11v5h14v-5"/></svg>Export current CSV</button></footer>
+</main>
+<script>
+"use strict";
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+const rows=(data.rows||[]).map(r=>({...r,condition:String(r.condition)}));
+const dispersion=data.dispersion||[];
+const profiles={all:"Combined",nominal:"Nominal",mixed:"Mixed errors"};
+const specs={
+ repeat:{name:"Repeats",question:"Does the same input give the same answer?",intro:"Each window has five Medium replies. Compare the changes in error across runs and the spread of estimates within one input.",keys:["1","2","3","4","5"],labels:["Run 1","Run 2","Run 3","Run 4","Run 5"],notes:"Astra Direct ranked 1st, 2nd, 5th, 2nd and 3rd by combined position RMSE. Run 1 is the original reply. All 16 CPU estimates and Astra Hybrid stayed fixed."},
+ ablation:{name:"Ablation",question:"Which measurement errors mattered most?",intro:"Remove one error source from the mixed profile while keeping the underlying path and random draws fixed.",keys:["full","scale","drift","burst","scatter","tail"],labels:["All errors","Extra noise","Range drift","Outlier burst","Random gaps","Final gap"],notes:"The baseline uses run 1. We collected one response per changed input. Removing extra noise restores nominal scale. Removing the final gap restores five readings from 4.6 to 5.0 s. Effects can interact and cannot be added."},
+ effort:{name:"Effort",question:"What changes with reasoning effort?",intro:"Compare accuracy, median CLI time and median output tokens across four settings.",keys:["low","medium","high","xhigh"],labels:["Low","Medium","High","Xhigh"],notes:"Medium uses run 5. Each setting has one response per input. Elapsed time includes service delays. Variation across calls also affects these differences."},
+ history:{name:"History",question:"Does more history help?",intro:"All four windows end at the same time. Shorter windows use the last part of the same data, including gaps.",keys:["1","3","5","10"],labels:["1 s","3 s","5 s","10 s"],notes:"The one-second mixed window has three to six returns, including three outliers at the start. Ten seconds adds five seconds of earlier constant-velocity motion. Neural models use frozen five-second weights and ten time bins."},
+ forecast:{name:"Forecast",question:"How far off are the predicted positions?",intro:"Each method sees five seconds of observations. Predictions are scored one, three and five seconds after the cutoff.",keys:["1","3","5"],labels:["+1 s","+3 s","+5 s"],notes:"Astra Forecast predicts all three positions in one reply. Astra Direct + CV projects the original estimate at constant velocity. Removing path 11 reverses their combined ranking at every horizon. CA and CT propagate acceleration and turn rate. Some extended trajectories exceed the original acceleration bound."}
+};
+const metrics={position:["Position RMSE","m","Position error"],velocity:["Velocity RMSE","m/s","Velocity error"],p95:["Position P95","m","95th percentile error"],seconds:["Median CLI time","s","Latency"],tokens:["Median output tokens","tokens","Output tokens"]};
+const safe=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=n=>Number.isFinite(n);
+const format=(n,k,precision=k==="tokens"?1:2)=>num(n)?n.toLocaleString("en-US",{minimumFractionDigits:k==="tokens"?0:precision,maximumFractionDigits:precision}):"—";
+const word=(n,k)=>num(n)?format(n,k)+" "+metrics[k][1]:"—";
+const unique=v=>Array.from(new Set(v));
+const compare=(a,b)=>a-b;
+const complete=data.counts?.complete||0,planned=data.counts?.planned||0;
+const initial=rows.some(r=>r.study==="repeat"&&r.condition==="5")?"repeat":"history";
+let study=specs[initial]&&rows.some(r=>r.study===initial)?initial:Object.keys(specs).find(k=>rows.some(r=>r.study===k))||initial;
+let profile="all",a="",b="",metric="position",key="",subset=[],series=[];
+const meta=()=>specs[study];
+const value=(condition,method,k=metric)=>subset.find(r=>r.condition===condition&&r.method===method)?.[k]??null;
+const cn=c=>meta().labels[meta().keys.indexOf(c)]||c;
+const cl=c=>cn(c)+(study==="ablation"&&c!=="full"?" removed":"");
+function options(id,pairs,v){
+ $(id).innerHTML=pairs.map(([k,n])=>'<option value="'+safe(k)+'"'+(k===v?' selected':'')+'>'+safe(n)+'</option>').join("");
+ $(id).value=v;
+}
+function setStudy(s){
+ study=s;
+ if(study==="forecast"){caseIndex=11;localProfile="mixed"}
+ if(study==="ablation")profile="mixed";
+ metric="position";a="";b="";key="";
+ refresh();
+}
+function refresh(){
+ const all=rows.filter(r=>r.study===study);
+ const available=Object.keys(profiles).filter(k=>all.some(r=>r.profile===k));
+ if(available.length&&!available.includes(profile))profile=available[0];
+ subset=all.filter(r=>r.profile===profile);
+ const spec=meta();
+ $("nav").innerHTML=Object.keys(specs).map((k,i)=>'<button aria-pressed="'+(k===study)+'" data-k="'+k+'"><span>0'+(i+1)+'</span>'+specs[k].name+'</button>').join("");
+ $("profiles").innerHTML=Object.entries(profiles).map(([p,n])=>'<button aria-pressed="'+(p===profile)+'" data-p="'+p+'"'+(available.includes(p)?'':' disabled')+'>'+n+'</button>').join("");
+ $("question").textContent=spec.question;$("intro").textContent=spec.intro;
+ $("methodology").innerHTML="<strong>Notes</strong>"+spec.notes;
+ $("caseDetail").hidden=true;$("empty").hidden=Boolean(subset.length);$("content").hidden=!subset.length;
+ $("csv").disabled=!subset.length;$("more").hidden=true;
+ const ms=unique(subset.map(r=>r.method));
+ const liveMethod=study==="forecast"?"Astra Forecast":"Astra Direct";
+ const coverage=spec.keys.filter(c=>num(value(c,liveMethod,"position"))).length;
+ $("incomplete").hidden=coverage===spec.keys.length||!subset.length;
+ $("incomplete").textContent=liveMethod+" has "+spec.keys.length+" conditions and "+coverage+" complete groups. Rankings include only scored methods.";
+ if(study==="history"&&data.matched?.length&&coverage<spec.keys.length)$("incomplete").textContent+=" Matched windows appear below.";
+ if(study==="forecast"&&coverage===0)$("incomplete").textContent="Direct forecasts are incomplete. Astra Direct + CV projects the archived state.";
+ if(!subset.length)return;
+ const eligible=Object.keys(metrics).filter(k=>subset.some(r=>num(r[k]))&&(!(k==="seconds"||k==="tokens")||study==="effort"||study==="repeat"));
+ if(!eligible.includes(metric))metric=eligible[0]||"position";
+ options("metric",eligible.map(m=>[m,metrics[m][0]]),metric);
+ const has=ms.filter(m=>subset.some(r=>r.method===m&&num(r[metric])));
+ const nvalid=m=>spec.keys.filter(c=>num(value(c,m))).length;
+ const best=has.slice().sort((u,v)=>nvalid(v)-nvalid(u));
+ const choices=(study==="forecast"?["Astra Forecast","Astra Direct + CV","Transformer + CV"]:["Astra Direct","Transformer","LSTM","CV-EKF"]).filter(m=>has.includes(m));
+ const defaults=unique([...choices,...best]).sort((u,v)=>nvalid(v)-nvalid(u));
+ if(!has.includes(a))a=defaults[0]||ms[0];
+ if(a===b||!has.includes(b))b=defaults.find(m=>m!==a)||"";
+ options("methodA",has.map(n=>[n,n]),a);
+ options("methodB",has.filter(n=>n!==a).map(n=>[n,n]),b);
+ $("pickB").hidden=!b;
+ if(!key||!spec.keys.includes(key)||!subset.some(r=>r.condition===key&&num(r[metric]))){
+  key=({repeat:"1",ablation:"full",effort:"medium",history:"5",forecast:"5"})[study];
+  if(!num(value(key,a)))key=spec.keys.find(c=>num(value(c,a)))||spec.keys[0];
+ }
+ render();
+}
+function render(){
+ const spec=meta(),mt=metrics[metric],methods=b?[a,b]:[a];
+ series=spec.keys.map(c=>({c,vs:methods.map(m=>value(c,m))}));
+ const max=Math.max(0,...series.flatMap(r=>r.vs).filter(num))||1;
+ const valid=series.filter(r=>num(r.vs[0]));
+ if(!valid.length){$("summary").textContent="No results for this method.";$("chart").innerHTML="";$("hint").textContent="";detailsForKey();extended();return;}
+ const sorted=valid.slice().sort((x,y)=>compare(x.vs[0],y.vs[0]));
+ const best=sorted[0],worst=sorted[sorted.length-1];
+ const desc=metric==="seconds"?"Shortest wait":metric==="tokens"?"Fewest tokens":mt[0]+" minimum";
+ let head=valid.length>1?desc+" · "+cl(best.c):mt[0]+" · "+cl(best.c);
+ let stat=valid.length>1?"Maximum at "+cl(worst.c)+" · "+word(worst.vs[0],metric)+".":"Only one condition available.";
+ if(valid.length===1&&spec.keys.length>1)stat="Available only for "+cl(best.c)+".";
+ if(study==="ablation"&&valid.length>1&&num(value("full",a))){
+  const delta=best.vs[0]-value("full",a);
+  stat=best.c==="full"?"No single removal reduced this metric.":"Improvement over all errors combined · "+word(-delta,metric)+" lower.";
+ }else if(study==="repeat"&&valid.length>1){
+  stat="Range across runs · "+word(worst.vs[0]-best.vs[0],metric)+".";
+ }
+ $("summary").innerHTML='<h3>'+safe(head)+' <span>'+word(best?.vs[0],metric)+'</span></h3><p>'+safe(a)+' · '+stat+'</p>';
+ const axis=[0,max/2,max].map(x=>'<span>'+format(x,metric,x===0?0:max>=100?1:2)+'</span>').join("");
+ $("chart").innerHTML='<div class="axes" aria-hidden="true">'+axis+'</div>'+series.map(r=>{
+  const sub=study==="ablation"&&r.c!=="full"?"removed":study==="history"?(Number(r.c)*10+1)+" samples":"";
+  const aria=cl(r.c)+" "+mt[0]+" "+methods.map((m,i)=>m+" "+word(r.vs[i],metric)).join(", ");
+  const bars=r.vs.map(v=>num(v)?'<i><span style="width:'+100*v/max+'%"></span></i>':'<i class="missing"></i>').join("");
+  return '<button class="crow" data-c="'+safe(r.c)+'" aria-label="'+safe(aria)+'" aria-pressed="'+(key===r.c)+'"><span class="cname">'+cn(r.c)+(sub?'<small>'+sub+'</small>':'')+'</span><span aria-hidden="true" class="measure '+(b?'':'single')+'">'+bars+'</span><span class="weights">'+r.vs.map(v=>'<span>'+format(v,metric)+'</span>').join("")+'</span></button>';
+ }).join("");
+ $("hint").textContent=mt[0]+" ("+mt[1]+") · "+(metric==="tokens"?"Compare output lengths.":"Shorter bars mean "+(metric==="seconds"?"less time.":"smaller errors."))+" Select a row for details.";
+ detailsForKey();extended();
+}
+let caseIndex=4, localProfile="mixed";
+function pathDetail(){
+ const q=data.pathData,el=$("caseDetail");
+ if(!q||!subset.length){el.hidden=true;return}
+ el.hidden=false;
+ const compareProfile=profile==="all"?localProfile:profile;
+ const m=caseIndex, path=String(m).padStart(2,'0'),p=compareProfile==="mixed"?"17":"00";
+ const original="B"+path+"-"+p+"-00";
+ let track=original,main=original;
+ if(study==="history"&&key!=="5")track=main="H"+path+"-"+p+"-"+key.padStart(2,'0');
+ if(study==="ablation"&&key!=="full")track=main="A"+path+"-"+key;
+ if(study==="effort")main=original+"-"+(key==="medium"?"r5":key);
+ if(study==="repeat"&&key!=="1")main=original+"-r"+key;
+ const forecast=study==="forecast";
+ if(forecast)main="F"+path+"-"+p+"/"+key;
+ const src=q.paths[track],nn=src.obs.filter(Boolean),pathAfter=forecast?q.future[m].slice(0,10*Number(key)):[];
+ const ref=forecast?pathAfter[pathAfter.length-1]:src.truth[src.truth.length-1];
+ const methods=[a,b].filter(Boolean);
+ const outputs=methods.map(n=>{
+   if(!num(value(key,n,"position"))) return null;
+   const id=study==="repeat"&&n!=="Astra Direct"?original:main;
+   return q.values[id]?.[q.method[n]]||null
+ });
+ const scatter=study==="repeat"&&methods.includes("Astra Direct")?[1,2,3,4,5].map(i=>q.values[original+(i>1?"-r"+i:"")]?.[q.method["Astra Direct"]]).filter(Boolean):[];
+ const pts=outputs.filter(Boolean);
+ const col=["#59e5c6","#ffad77"];
+ function figure(isError){
+   const cx=220,cy=150,all=[ref,...pts,...scatter],all2=[...all,...nn,...src.truth,...pathAfter];
+   const proj=all2.map(x=>x[0]),ord=all2.map(x=>x[1]);
+   const dx=Math.max(...proj)-Math.min(...proj),dy=Math.max(...ord)-Math.min(...ord);
+   const midX=isError?ref[0]:Math.min(...proj)+dx*.5,midY=isError?ref[1]:Math.min(...ord)+dy*.5;
+   const radius=Math.max(1,...all.map(x=>Math.max(Math.abs(x[0]-ref[0]),Math.abs(x[1]-ref[1]))));
+   const scale=isError?116/radius:Math.min(388/Math.max(1,dx),223/Math.max(1,dy));
+   const tx=x=>+(cx+(x[0]-midX)*scale).toFixed(2),ty=x=>+(cy-(x[1]-midY)*scale).toFixed(2);
+   const drawLine=(ls,c,w,dash="")=>'<polyline points="'+ls.map(p=>tx(p)+","+ty(p)).join(" ")+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'" stroke-linejoin="round"/>';
+   const ring=(z,r,c,fill,w)=>'<circle cx="'+tx(z)+'" cy="'+ty(z)+'" r="'+r+'" stroke="'+c+'" fill="'+fill+'" stroke-width="'+w+'"/>';
+   let marks="";
+   const ratio=68/scale;
+   const d10=10**Math.floor(Math.log10(ratio));
+   const meters=[1,2,5,10].map(x=>x*d10).filter(x=>x<=ratio).pop()||d10;
+   if(isError){
+     for(let rr of [35,70,105])marks+=ring(ref,rr,"#2c4b5d","none",1);
+     marks+='<path d="M20 150H420M220 18V282" stroke="#2c4b5d"/>';
+     for(let z of scatter)marks+=ring(z,5,"#e1b0ff","none",2);
+   }else{
+     for(let x=20;x<440;x+=40)marks+='<path d="M'+x+' 20V280" stroke="#19303b"/>';
+     for(let y=30;y<280;y+=40)marks+='<path d="M10 '+y+'H430" stroke="#19303b"/>';
+     for(let z of nn)marks+=ring(z,3,"none","#8aacbd",0);
+     marks+=drawLine(src.truth,"#f7f5eb",2.3);
+     if(forecast)marks+=drawLine([src.truth[src.truth.length-1],...pathAfter],"#f7f5eb",2.3,"5,4");
+   }
+   outputs.forEach((z,i)=>{if(z)marks+=drawLine([ref,z],col[i],2,"3,3")});
+   outputs.forEach((z,i)=>{if(!z)return;
+     if(!i)marks+='<rect x="'+(tx(z)-6)+'" y="'+(ty(z)-6)+'" width="12" height="12" fill="#08151f" stroke="'+col[i]+'" stroke-width="3"/>';
+     else marks+=ring(z,7,col[i],"none",3);
+   });
+   marks+='<path d="M'+(tx(ref)-6)+' '+(ty(ref)-6)+' l12 12 m0 -12 l-12 12" stroke="#fffce7" stroke-width="3"/>';
+   marks+='<path d="M16 278v6h'+(meters*scale).toFixed(2)+'v-6" fill="none" stroke="#b3c8d2" stroke-width="1.5"/><text x="15" y="269" fill="#b3c8d2" font-size="14">'+Number(meters.toPrecision(3))+' m</text>';
+   return '<svg viewBox="0 0 440 300" role="img" aria-label="'+(isError?"Position error relative to truth":"Observations and trajectory")+'" style="width:100%;display:block;background:var(--ink);border-radius:8px">'+marks+'</svg>';
+ }
+ const title=forecast?"Forecast":"Estimate";
+ const opts=q.labels.map((l,i)=>'<option value="'+i+'" '+(i===m?"selected":"")+'>'+String(i).padStart(2,"0")+" · "+safe(l)+'</option>').join('');
+ const choose=profile==="all"?'<select id="pathProfile" aria-label="Path noise profile"><option value="nominal" '+(compareProfile==="nominal"?"selected":"")+'>Nominal</option><option value="mixed" '+(compareProfile==="mixed"?"selected":"")+'>Mixed errors</option></select>':'';
+ el.innerHTML='<div class="split"><h3>Path detail · '+safe(cl(key))+' · '+profiles[compareProfile]+'</h3><div class="flex"><select id="pathChoice" aria-label="Select path">'+opts+'</select>'+choose+'</div></div>'+
+ '<div class="content" style="margin:15px 0"><div>'+figure(false)+'</div><div>'+figure(true)+'</div></div>'+
+ '<p class="help">Full path and error around the true endpoint. North is up, east is right. Returns '+nn.length+' / '+src.obs.length+'. Gray dots show returns, the white line shows truth and × marks the scoring point.'+(forecast?" Dashes show the future path withheld from the estimator.":"")+(scatter.length>1?" Purple circles show the Astra replies for this input ("+scatter.length+").":"")+'</p>'+
+ '<div class="flex" style="margin-top:13px">'+methods.map((n,i)=>'<span class="'+(i?'bb':'aa')+'" style="color:'+col[i]+'"><i class="dot '+(i?'other':'')+'"></i> '+safe(n)+' · '+title+' error <strong>'+word(outputs[i]?.[2],"position")+'</strong></span>').join("")+'</div>';
+ $("pathChoice").onchange=e=>{caseIndex=Number(e.target.value);pathDetail()};
+ if(profile==="all")$("pathProfile").onchange=e=>{localProfile=e.target.value;pathDetail()};
+}
+
+function detailsForKey(){
+ pathDetail();
+ const mt=metrics[metric];
+ const info=subset.filter(r=>r.condition===key&&num(r[metric])).sort((u,v)=>u[metric]-v[metric]);
+ $("selectedName").textContent=cl(key)+" · "+profiles[profile];
+ $("n").textContent=info.length?unique(info.map(r=>r.n)).map(n=>"n = "+n).join(" / "):"";
+ const va=value(key,a),vb=value(key,b);
+ let explain="";
+ if(num(va)&&num(vb)){
+  const gap=Math.abs(va-vb);
+  explain=gap<.005?"The difference in "+mt[0]+" is below display precision.":safe(va<vb?a:b)+" · "+mt[0]+" beats "+safe(va<vb?b:a)+" by <b>"+word(gap,metric)+"</b>.";
+ }else if(num(va)||num(vb)){
+  const m=num(va)?a:b;
+  explain=safe(m)+" · "+mt[0]+" is <b>"+word(num(va)?va:vb,metric)+"</b>.";
+ }else explain="No data for this method.";
+ $("selected").innerHTML=explain;
+ const one=study==="effort"||info.length===1;
+ if(!info.length){
+  $("ranking").innerHTML="";$("note").textContent="No results for this condition and metric.";
+ }else if(one){
+  const r=info[0];
+  $("ranking").innerHTML='<table><thead><tr><th scope="col">'+safe(r.method)+'</th><th scope="col">Value</th></tr></thead><tbody>'+Object.keys(metrics).filter(k=>num(r[k])&&!(study==="forecast"&&["tokens","seconds"].includes(k))).map(k=>'<tr class="'+(metric===k?"aa":"")+'"><th scope="row">'+metrics[k][0]+'</th><td>'+word(r[k],k)+'</td></tr>').join("")+'</tbody></table>';
+  $("note").textContent="Time and token counts are medians where available.";
+ }else{
+  const secondary=metric==="position"?(study==="forecast"?"p95":"velocity"):"position";
+  const showAux=info.some(r=>num(r[secondary]));
+  const h=secondary==="velocity"?"Velocity (m/s)":secondary==="position"?"Position (m)":"P95 (m)";
+  const rank=info.map((r,i)=>{
+   const tone=r.method===a?'aa':r.method===b?'bb':'';
+   const numRank=info.findIndex(z=>z[metric]===r[metric])+1;
+   return '<tr class="'+tone+'"><td>'+numRank+'</td><th scope="row">'+(tone?'<i class="dot '+(tone==="bb"?"other":"")+'"></i>':'')+safe(r.method)+'</th><td>'+format(r[metric],metric)+'</td>'+(showAux?'<td>'+format(r[secondary],secondary)+'</td>':'')+'</tr>';
+  }).join("");
+  const short=({position:"Position",velocity:"Velocity",p95:"P95",seconds:"Time",tokens:"Output"})[metric];
+  $("ranking").innerHTML='<table class="rankings"><thead><tr><th scope="col">#</th><th scope="col">Method</th><th scope="col">'+short+' ('+mt[1]+')</th>'+(showAux?'<th scope="col">'+h+'</th>':'')+'</tr></thead><tbody>'+rank+'</tbody></table>';
+  $("note").textContent="Ranked "+info.length+" methods by "+mt[0]+". Position and velocity are RMSEs.";
+ }
+ $("ranking").scrollTop=0;
+}
+function extended(){
+ const el=$("more");el.hidden=true;el.innerHTML="";
+ if(study==="repeat"){
+  const ds=dispersion.filter(r=>(profile==="all"||r.profile===profile)&&num(r.spread)&&num(r.max_pair)).sort((u,v)=>v.max_pair-u.max_pair);
+  if(ds.length){
+   const m=ds[0].max_pair||1;
+   el.innerHTML='<h3>How far did the five replies move?</h3><p class="help">RMS spread measures the distance of the five positions from their mean. Maximum gap is the largest distance between any two replies.</p><div class="overflow"><table><thead><tr><th>Input</th><th>Noise conditions</th><th>RMS spread (m)</th><th>Max gap (m)</th><th>Mean error (m)</th></tr></thead><tbody>'+ds.map(r=>'<tr><th scope="row">'+safe(r.id)+'</th><td>'+safe(profiles[r.profile]||r.profile)+'</td><td>'+format(r.spread)+'</td><td><span aria-hidden="true" class="spreadbar"><i style="width:'+100*r.max_pair/m+'%"></i></span>'+format(r.max_pair)+'</td><td>'+format(r.mean_error)+'</td></tr>').join("")+'</tbody></table></div>';
+   el.hidden=false;
+  }
+ }else if(study==="history"&&data.matched?.length){
+  const groups=data.matched.filter(r=>r.method==="Astra Direct"&&(profile==="all"||r.profile===profile));
+  if(groups.length&&groups.some(r=>r.n<16)){
+    const table=groups.map(r=>'<tr><th>'+safe(profiles[r.profile])+'</th><td>'+safe(r.path_ids)+'</td><td>'+r.seconds+'s</td><td>'+format(r.position_rmse_m)+'</td><td>'+format(r.velocity_rmse_mps)+'</td></tr>').join("");
+    el.innerHTML='<h3>Astra Direct · paths with four complete histories</h3><p class="help">These partial groups have different paths. Compare only within a group. Three of the three to six returns in the one-second mixed window are outliers.</p><div class="overflow"><table><thead><tr><th>Condition</th><th>Path IDs</th><th>Window</th><th>Position RMSE (m)</th><th>Velocity RMSE (m/s)</th></tr></thead><tbody>'+table+'</tbody></table></div>';
+    el.hidden=false;
+  }
+ }else if(study==="effort"){
+  el.innerHTML='<h3>Accuracy and time by effort</h3><div class="overflow"><table><thead><tr><th>Setting</th><th>Position RMSE (m)</th><th>Velocity RMSE (m/s)</th><th>Position P95 (m)</th><th>Median latency (s)</th><th>Median output (tokens)</th></tr></thead><tbody>'+meta().keys.map(c=>'<tr><th scope="row">'+cn(c)+'</th>'+Object.keys(metrics).map(k=>'<td>'+format(value(c,a,k),k)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+  el.hidden=false;
+ }
+ if((study==="history"||study==="forecast")&&data.windows?.length){
+  const info=data.windows.filter(r=>r.profile===profile&&r.study===study&&r.method===a);
+  if(info.length){
+   const cells=info.map(r=>{
+    const path=r.worst_path+" · "+profiles[r.worst_condition];
+    const button='<button class="to-case" data-seconds="'+r.seconds+'" data-path="'+safe(r.worst_path)+'" data-group="'+safe(r.worst_condition)+'" type="button">'+safe(path)+' ↗</button>';
+    const values=[r.rmse_m,r.median_m,r.p95_m,r.max_m].map(z=>'<td>'+format(z,"position")+'</td>').join("");
+    return '<tr><th scope="row">'+cn(String(r.seconds))+'</th>'+values+'<td>'+button+'</td></tr>';
+   }).join("");
+   el.innerHTML+='<h3 style="margin-top:6px">'+safe(a)+' · Position error distribution</h3><p class="help">All values in meters. Select the last column to inspect the path with the largest error.</p><div class="overflow"><table><thead><tr><th>Time</th><th>RMSE</th><th>Median</th><th>P95</th><th>Max</th><th>Worst path</th></tr></thead><tbody>'+cells+'</tbody></table></div>';
+   el.hidden=false;
+  }
+ }
+ }
+$("more").onclick=e=>{
+ const b=e.target.closest("button.to-case");
+ if(!b)return;
+ const t=b.dataset;
+ key=t.seconds;caseIndex=Number(t.path);localProfile=t.group;
+ for(const node of $("chart").querySelectorAll("button"))node.setAttribute("aria-pressed",String(node.dataset.c===key));
+ detailsForKey();
+ $("caseDetail").scrollIntoView?.({block:"center"});
+};
+function exportTable(){
+ const fields=["study","condition","profile","method","n","position","velocity","p95","seconds","tokens","wins"];
+ const headings=["study","condition","profile","method","n","position_rmse_m","velocity_rmse_mps","position_p95_m","cli_median_s","output_tokens_median","position_wins"];
+ const quote=x=>'"'+String(x??"").replaceAll('"','""')+'"';
+ const csv=[headings.join(","),...subset.map(r=>fields.map(k=>quote(r[k])).join(","))].join("\r\n");
+ const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));const link=document.createElement("a");
+ link.href=url;link.download="radar-"+study+"-"+profile+".csv";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+$("nav").onclick=e=>{const k=e.target.closest("button")?.dataset.k;if(k&&k!==study){setStudy(k);$("nav").querySelector('[aria-pressed="true"]').focus({preventScroll:true})}};
+$("profiles").onclick=e=>{const p=e.target.closest("button")?.dataset.p;if(p&&p!==profile){profile=p;refresh();$("profiles").querySelector('[aria-pressed="true"]').focus({preventScroll:true})}};
+$("metric").onchange=e=>{metric=e.target.value;refresh()};
+$("methodA").onchange=e=>{const old=a;a=e.target.value;if(a===b)b=old;refresh()};
+$("methodB").onchange=e=>{b=e.target.value;refresh()};
+$("chart").onclick=e=>{const c=e.target.closest("button")?.dataset.c;if(!c)return;key=c;for(const node of $("chart").querySelectorAll("button"))node.setAttribute("aria-pressed",String(node.dataset.c===key));detailsForKey()};
+$("csv").onclick=exportTable;
+$("status").innerHTML=planned?'New Astra replies <strong>'+safe(complete)+' / '+safe(planned)+'</strong><span id="progress"><span style="width:'+Math.min(100,100*complete/planned)+'%"></span></span>':"Synthetic observations · Results";
+refresh();
+</script>
+</body></html>

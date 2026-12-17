@@ -1,0 +1,83 @@
+1
+00:00:00,000 --> 00:00:03,050
+Astra went from fourteenth place
+to first.
+
+2
+00:00:03,050 --> 00:00:05,900
+But its position error
+more than tripled.
+
+3
+00:00:05,900 --> 00:00:09,600
+I replayed sixteen synthetic
+radar tracks twice.
+
+4
+00:00:09,600 --> 00:00:12,300
+Watch the same path on both sides.
+
+5
+00:00:12,300 --> 00:00:14,460
+On the right, I added drift,
+
+6
+00:00:14,460 --> 00:00:16,090
+a burst of bad readings,
+
+7
+00:00:16,090 --> 00:00:18,120
+and then half a second of silence.
+
+8
+00:00:18,120 --> 00:00:22,230
+At five seconds, each method
+estimated position and velocity,
+
+9
+00:00:22,230 --> 00:00:23,290
+just once.
+
+10
+00:00:23,290 --> 00:00:27,320
+With those extra errors,
+Astra ranked first for position.
+
+11
+00:00:27,320 --> 00:00:31,640
+Across both tests, it beat my
+Transformer by just half a meter.
+
+12
+00:00:31,640 --> 00:00:34,150
+The Transformer did better
+on velocity.
+
+13
+00:00:34,150 --> 00:00:36,450
+And Astra’s median response time?
+
+14
+00:00:36,450 --> 00:00:39,880
+Twenty-eight seconds,
+for five seconds of data.
+
+15
+00:00:39,880 --> 00:00:43,800
+I repeated the test four more times.
+The radar inputs stayed the same.
+
+16
+00:00:43,800 --> 00:00:48,000
+Astra ranked first in only one
+of the five combined runs.
+
+17
+00:00:48,000 --> 00:00:52,200
+I also varied the reasoning level.
+One response per input and setting.
+
+18
+00:00:52,200 --> 00:00:56,000
+High and Xhigh were 0.04 m apart.
+High was 39 s faster at the median.
