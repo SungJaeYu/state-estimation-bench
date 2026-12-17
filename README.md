@@ -57,3 +57,7 @@ These are 2D simulations. A single endpoint score does not measure continuous tr
 The project grew out of [Radar Tracking Bench](https://github.com/SungJaeYu/radar-tracking-bench). This PC experiment reuses the simulation and separates estimator accuracy from timing on a microcontroller.
 
 [Demo captions](docs/media/Astra-Radar-Retest.srt) · [16 trajectory shapes](results/noise/paths.png) · [History length](docs/media/Astra-Radar-History.png) · [Forecast chart](docs/media/Astra-Radar-Forecast.png)
+
+## License
+
+The [MIT License](LICENSE) covers the original source code and documentation written for this project. It excludes demo videos, raw experimental data and model outputs. Third-party libraries, models and other third-party materials remain subject to their respective licenses.
