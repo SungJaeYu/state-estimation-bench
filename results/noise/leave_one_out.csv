@@ -1,0 +1,577 @@
+pool,omitted_m,method,rank,n,pos_rmse_m
+shape,0,Astra Direct,1,90,45.602305
+shape,0,Raw,2,90,74.247956
+shape,0,AlphaBeta,3,90,74.577193
+shape,0,Polar-KF,4,90,77.93576
+shape,0,IMM-UKF,5,90,80.912964
+shape,0,IMM-EKF,6,90,81.281589
+shape,0,Astra Hybrid,7,90,83.760921
+shape,0,Equal blend,8,90,87.397482
+shape,0,CA-EKF,9,90,91.019424
+shape,0,MA,10,90,91.147703
+shape,0,UKF,11,90,92.044542
+shape,0,CT-EKF,12,90,92.156607
+shape,0,CV-EKF,13,90,94.656554
+shape,0,LSTM,14,90,95.047799
+shape,0,PF,15,90,98.193917
+shape,0,Transformer,16,90,99.312492
+shape,0,Robust-LS,17,90,108.877604
+shape,0,Gated CT,18,90,869.882662
+shape,1,Astra Direct,1,90,46.07372
+shape,1,Raw,2,90,71.548693
+shape,1,AlphaBeta,3,90,74.467343
+shape,1,Polar-KF,4,90,78.03505
+shape,1,IMM-UKF,5,90,80.812545
+shape,1,IMM-EKF,6,90,81.212358
+shape,1,Astra Hybrid,7,90,83.94444
+shape,1,Equal blend,8,90,87.118255
+shape,1,MA,9,90,87.843558
+shape,1,UKF,10,90,90.819162
+shape,1,CT-EKF,11,90,90.981705
+shape,1,CA-EKF,12,90,91.121355
+shape,1,CV-EKF,13,90,93.700915
+shape,1,LSTM,14,90,94.78278
+shape,1,PF,15,90,96.954204
+shape,1,Transformer,16,90,98.690879
+shape,1,Robust-LS,17,90,107.585461
+shape,1,Gated CT,18,90,844.597709
+shape,2,Astra Direct,1,90,47.034801
+shape,2,AlphaBeta,2,90,74.338349
+shape,2,Raw,3,90,75.734812
+shape,2,Polar-KF,4,90,77.770907
+shape,2,IMM-UKF,5,90,80.905657
+shape,2,IMM-EKF,6,90,81.291809
+shape,2,Astra Hybrid,7,90,83.124676
+shape,2,Equal blend,8,90,86.803746
+shape,2,UKF,9,90,90.465243
+shape,2,CT-EKF,10,90,90.514483
+shape,2,CA-EKF,11,90,91.086527
+shape,2,MA,12,90,92.422634
+shape,2,CV-EKF,13,90,93.480955
+shape,2,LSTM,14,90,95.057288
+shape,2,PF,15,90,96.62306
+shape,2,Transformer,16,90,98.488443
+shape,2,Robust-LS,17,90,107.289459
+shape,2,Gated CT,18,90,805.336942
+shape,3,Astra Direct,1,90,45.914375
+shape,3,AlphaBeta,2,90,73.363163
+shape,3,Raw,3,90,75.645994
+shape,3,Polar-KF,4,90,76.932886
+shape,3,IMM-UKF,5,90,79.959044
+shape,3,IMM-EKF,6,90,80.357402
+shape,3,Astra Hybrid,7,90,83.456338
+shape,3,Equal blend,8,90,87.431437
+shape,3,CA-EKF,9,90,90.059593
+shape,3,MA,10,90,91.693655
+shape,3,UKF,11,90,92.678374
+shape,3,CT-EKF,12,90,92.781039
+shape,3,CV-EKF,13,90,94.747211
+shape,3,LSTM,14,90,95.286714
+shape,3,PF,15,90,98.669478
+shape,3,Transformer,16,90,99.535328
+shape,3,Robust-LS,17,90,109.177168
+shape,3,Gated CT,18,90,869.857462
+shape,4,Astra Direct,1,90,45.501639
+shape,4,AlphaBeta,2,90,70.553805
+shape,4,Polar-KF,3,90,75.581408
+shape,4,Raw,4,90,75.864283
+shape,4,IMM-UKF,5,90,77.322852
+shape,4,IMM-EKF,6,90,77.739575
+shape,4,Astra Hybrid,7,90,81.869706
+shape,4,Equal blend,8,90,85.522475
+shape,4,MA,9,90,87.752815
+shape,4,CA-EKF,10,90,88.980736
+shape,4,UKF,11,90,90.226839
+shape,4,CT-EKF,12,90,90.416644
+shape,4,CV-EKF,13,90,92.361328
+shape,4,LSTM,14,90,94.10181
+shape,4,PF,15,90,97.254204
+shape,4,Transformer,16,90,97.947238
+shape,4,Robust-LS,17,90,107.139823
+shape,4,Gated CT,18,90,861.778851
+shape,5,Astra Direct,1,90,44.753544
+shape,5,AlphaBeta,2,90,72.947396
+shape,5,Raw,3,90,75.300916
+shape,5,Polar-KF,4,90,76.190161
+shape,5,IMM-UKF,5,90,79.860759
+shape,5,IMM-EKF,6,90,80.262165
+shape,5,Astra Hybrid,7,90,82.862822
+shape,5,Equal blend,8,90,86.066774
+shape,5,MA,9,90,89.151061
+shape,5,CV-EKF,10,90,89.245799
+shape,5,CA-EKF,11,90,90.625488
+shape,5,LSTM,12,90,90.85008
+shape,5,UKF,13,90,91.799488
+shape,5,CT-EKF,14,90,91.910181
+shape,5,Transformer,15,90,93.057407
+shape,5,PF,16,90,95.549318
+shape,5,Robust-LS,17,90,100.112841
+shape,5,Gated CT,18,90,839.716084
+shape,6,Astra Direct,1,90,46.976712
+shape,6,AlphaBeta,2,90,74.966779
+shape,6,Raw,3,90,75.615019
+shape,6,Polar-KF,4,90,77.927204
+shape,6,IMM-UKF,5,90,80.680501
+shape,6,IMM-EKF,6,90,81.063298
+shape,6,Astra Hybrid,7,90,82.945137
+shape,6,Equal blend,8,90,86.668568
+shape,6,CA-EKF,9,90,89.915914
+shape,6,UKF,10,90,91.660904
+shape,6,CT-EKF,11,90,91.729719
+shape,6,LSTM,12,90,92.172233
+shape,6,MA,13,90,92.231604
+shape,6,CV-EKF,14,90,93.163789
+shape,6,Transformer,15,90,94.774084
+shape,6,PF,16,90,96.808452
+shape,6,Robust-LS,17,90,104.379798
+shape,6,Gated CT,18,90,830.77675
+shape,7,Astra Direct,1,90,46.9105
+shape,7,AlphaBeta,2,90,75.526314
+shape,7,Raw,3,90,77.173678
+shape,7,Polar-KF,4,90,78.859595
+shape,7,IMM-UKF,5,90,82.254311
+shape,7,Astra Hybrid,6,90,82.469241
+shape,7,IMM-EKF,7,90,82.644794
+shape,7,Equal blend,8,90,86.634877
+shape,7,LSTM,9,90,90.189683
+shape,7,CA-EKF,10,90,90.575604
+shape,7,UKF,11,90,90.828846
+shape,7,CT-EKF,12,90,90.893907
+shape,7,MA,13,90,93.177053
+shape,7,CV-EKF,14,90,93.367466
+shape,7,Transformer,15,90,94.824093
+shape,7,PF,16,90,96.608246
+shape,7,Robust-LS,17,90,105.07776
+shape,7,Gated CT,18,90,867.183549
+shape,8,Astra Direct,1,90,45.123752
+shape,8,AlphaBeta,2,90,73.313789
+shape,8,Raw,3,90,73.783609
+shape,8,Polar-KF,4,90,76.219377
+shape,8,Astra Hybrid,5,90,76.429863
+shape,8,IMM-UKF,6,90,79.765256
+shape,8,IMM-EKF,7,90,80.184331
+shape,8,Equal blend,8,90,82.207561
+shape,8,UKF,9,90,83.42507
+shape,8,CT-EKF,10,90,83.436791
+shape,8,CA-EKF,11,90,87.001915
+shape,8,PF,12,90,88.151498
+shape,8,LSTM,13,90,90.036162
+shape,8,MA,14,90,90.948924
+shape,8,CV-EKF,15,90,91.531149
+shape,8,Transformer,16,90,94.752068
+shape,8,Robust-LS,17,90,105.761117
+shape,8,Gated CT,18,90,804.426649
+shape,9,Astra Direct,1,90,44.129081
+shape,9,AlphaBeta,2,90,72.52232
+shape,9,Raw,3,90,76.236686
+shape,9,Polar-KF,4,90,76.407093
+shape,9,IMM-UKF,5,90,78.365671
+shape,9,IMM-EKF,6,90,78.796442
+shape,9,Astra Hybrid,7,90,83.167949
+shape,9,Equal blend,8,90,86.895676
+shape,9,MA,9,90,88.885524
+shape,9,CA-EKF,10,90,89.833153
+shape,9,UKF,11,90,92.101594
+shape,9,CT-EKF,12,90,92.230276
+shape,9,CV-EKF,13,90,94.088964
+shape,9,LSTM,14,90,94.600433
+shape,9,PF,15,90,97.795907
+shape,9,Transformer,16,90,99.097689
+shape,9,Robust-LS,17,90,108.792284
+shape,9,Gated CT,18,90,869.301582
+shape,10,Astra Direct,1,90,45.450569
+shape,10,AlphaBeta,2,90,74.300687
+shape,10,Raw,3,90,75.546126
+shape,10,Polar-KF,4,90,77.017539
+shape,10,IMM-UKF,5,90,79.727529
+shape,10,IMM-EKF,6,90,80.096777
+shape,10,Astra Hybrid,7,90,81.267376
+shape,10,Equal blend,8,90,85.352715
+shape,10,CA-EKF,9,90,88.730456
+shape,10,UKF,10,90,90.401032
+shape,10,CT-EKF,11,90,90.519333
+shape,10,MA,12,90,92.213231
+shape,10,CV-EKF,13,90,92.692422
+shape,10,LSTM,14,90,93.125304
+shape,10,PF,15,90,96.555897
+shape,10,Transformer,16,90,98.024004
+shape,10,Robust-LS,17,90,107.381439
+shape,10,Gated CT,18,90,820.925907
+shape,11,Astra Direct,1,90,45.827162
+shape,11,AlphaBeta,2,90,71.95245
+shape,11,Raw,3,90,75.909083
+shape,11,Polar-KF,4,90,75.982663
+shape,11,IMM-EKF,5,90,79.01487
+shape,11,IMM-UKF,6,90,79.041413
+shape,11,Astra Hybrid,7,90,80.856932
+shape,11,Equal blend,8,90,83.93604
+shape,11,CA-EKF,9,90,87.47785
+shape,11,UKF,10,90,88.190219
+shape,11,CT-EKF,11,90,88.294504
+shape,11,MA,12,90,90.163587
+shape,11,LSTM,13,90,91.983465
+shape,11,CV-EKF,14,90,92.090403
+shape,11,PF,15,90,95.591567
+shape,11,Transformer,16,90,97.706498
+shape,11,Robust-LS,17,90,107.07243
+shape,11,Gated CT,18,90,868.732768
+shape,12,Astra Direct,1,90,44.468932
+shape,12,AlphaBeta,2,90,75.355583
+shape,12,Raw,3,90,75.697154
+shape,12,Polar-KF,4,90,78.182794
+shape,12,IMM-UKF,5,90,80.870046
+shape,12,IMM-EKF,6,90,81.257905
+shape,12,Astra Hybrid,7,90,83.382773
+shape,12,Equal blend,8,90,87.061175
+shape,12,CA-EKF,9,90,90.769832
+shape,12,MA,10,90,91.428263
+shape,12,UKF,11,90,91.913687
+shape,12,CT-EKF,12,90,92.054789
+shape,12,LSTM,13,90,92.080035
+shape,12,CV-EKF,14,90,93.619755
+shape,12,PF,15,90,98.044334
+shape,12,Transformer,16,90,98.216289
+shape,12,Robust-LS,17,90,106.700081
+shape,12,Gated CT,18,90,868.240978
+shape,13,Astra Direct,1,90,45.177268
+shape,13,Raw,2,90,70.990491
+shape,13,AlphaBeta,3,90,74.090264
+shape,13,Polar-KF,4,90,77.472494
+shape,13,IMM-UKF,5,90,80.052415
+shape,13,IMM-EKF,6,90,80.431005
+shape,13,Astra Hybrid,7,90,82.105958
+shape,13,Equal blend,8,90,85.536067
+shape,13,MA,9,90,88.173343
+shape,13,CA-EKF,10,90,88.971077
+shape,13,UKF,11,90,89.832393
+shape,13,CT-EKF,12,90,89.946604
+shape,13,LSTM,13,90,93.409925
+shape,13,CV-EKF,14,90,93.426756
+shape,13,PF,15,90,95.139525
+shape,13,Transformer,16,90,98.569833
+shape,13,Robust-LS,17,90,108.024062
+shape,13,Gated CT,18,90,869.22345
+shape,14,Astra Direct,1,90,45.802494
+shape,14,AlphaBeta,2,90,70.556902
+shape,14,Raw,3,90,74.027612
+shape,14,Polar-KF,4,90,74.34179
+shape,14,IMM-UKF,5,90,76.810469
+shape,14,IMM-EKF,6,90,77.216104
+shape,14,Astra Hybrid,7,90,82.287544
+shape,14,Equal blend,8,90,84.636553
+shape,14,CA-EKF,9,90,86.175925
+shape,14,LSTM,10,90,88.188453
+shape,14,CV-EKF,11,90,88.27374
+shape,14,Transformer,12,90,90.223442
+shape,14,MA,13,90,91.249312
+shape,14,UKF,14,90,91.755949
+shape,14,CT-EKF,15,90,91.872861
+shape,14,PF,16,90,95.503088
+shape,14,Robust-LS,17,90,99.185121
+shape,14,Gated CT,18,90,718.440384
+shape,15,Astra Direct,1,90,45.9098
+shape,15,AlphaBeta,2,90,74.256869
+shape,15,Raw,3,90,76.543671
+shape,15,Polar-KF,4,90,77.710708
+shape,15,IMM-UKF,5,90,81.057176
+shape,15,IMM-EKF,6,90,81.435617
+shape,15,Astra Hybrid,7,90,83.248929
+shape,15,Equal blend,8,90,86.489925
+shape,15,UKF,9,90,89.794065
+shape,15,CT-EKF,10,90,89.833451
+shape,15,CA-EKF,11,90,91.09469
+shape,15,MA,12,90,91.904716
+shape,15,LSTM,13,90,92.896865
+shape,15,CV-EKF,14,90,92.981032
+shape,15,PF,15,90,95.8733
+shape,15,Transformer,16,90,96.634939
+shape,15,Robust-LS,17,90,104.075426
+shape,15,Gated CT,18,90,856.528636
+bounded,0,Astra Direct,1,30,43.548483
+bounded,0,Transformer,2,30,44.185124
+bounded,0,LSTM,3,30,49.17944
+bounded,0,Robust-LS,4,30,52.650515
+bounded,0,Gated CT,5,30,54.485624
+bounded,0,CV-EKF,6,30,88.600293
+bounded,0,Astra Hybrid,7,30,92.257798
+bounded,0,Polar-KF,8,30,108.540091
+bounded,0,Equal blend,9,30,110.942343
+bounded,0,Raw,10,30,112.760705
+bounded,0,PF,11,30,113.863116
+bounded,0,UKF,12,30,120.19621
+bounded,0,CT-EKF,13,30,120.552937
+bounded,0,IMM-UKF,14,30,127.43226
+bounded,0,IMM-EKF,15,30,129.377331
+bounded,0,CA-EKF,16,30,131.077059
+bounded,0,MA,17,30,143.455345
+bounded,0,AlphaBeta,18,30,173.991156
+bounded,1,Astra Direct,1,30,43.360356
+bounded,1,Transformer,2,30,43.597627
+bounded,1,LSTM,3,30,49.007345
+bounded,1,Gated CT,4,30,51.305741
+bounded,1,Robust-LS,5,30,52.603884
+bounded,1,CV-EKF,6,30,88.266884
+bounded,1,Astra Hybrid,7,30,91.90983
+bounded,1,Polar-KF,8,30,108.166662
+bounded,1,Equal blend,9,30,110.200929
+bounded,1,Raw,10,30,110.763983
+bounded,1,PF,11,30,114.410059
+bounded,1,UKF,12,30,120.346449
+bounded,1,CT-EKF,13,30,120.733337
+bounded,1,IMM-UKF,14,30,125.568016
+bounded,1,IMM-EKF,15,30,127.536857
+bounded,1,CA-EKF,16,30,128.052434
+bounded,1,MA,17,30,136.680662
+bounded,1,AlphaBeta,18,30,173.002789
+bounded,2,Astra Direct,1,30,44.517546
+bounded,2,Transformer,2,30,44.750801
+bounded,2,LSTM,3,30,49.59932
+bounded,2,Robust-LS,4,30,53.443334
+bounded,2,Gated CT,5,30,54.61725
+bounded,2,CV-EKF,6,30,89.517688
+bounded,2,Astra Hybrid,7,30,93.1797
+bounded,2,Polar-KF,8,30,110.237795
+bounded,2,Equal blend,9,30,111.803025
+bounded,2,Raw,10,30,112.340555
+bounded,2,PF,11,30,114.301202
+bounded,2,UKF,12,30,120.686577
+bounded,2,CT-EKF,13,30,120.930998
+bounded,2,IMM-UKF,14,30,128.012996
+bounded,2,IMM-EKF,15,30,129.785438
+bounded,2,CA-EKF,16,30,132.329317
+bounded,2,MA,17,30,140.708631
+bounded,2,AlphaBeta,18,30,176.290983
+bounded,3,Transformer,1,30,40.200692
+bounded,3,Astra Direct,2,30,44.058073
+bounded,3,LSTM,3,30,44.152402
+bounded,3,Robust-LS,4,30,48.467469
+bounded,3,Gated CT,5,30,52.840004
+bounded,3,CV-EKF,6,30,83.509963
+bounded,3,Astra Hybrid,7,30,87.463772
+bounded,3,PF,8,30,102.479683
+bounded,3,Raw,9,30,103.345476
+bounded,3,Polar-KF,10,30,105.845224
+bounded,3,Equal blend,11,30,107.262918
+bounded,3,UKF,12,30,117.320732
+bounded,3,CT-EKF,13,30,117.652877
+bounded,3,IMM-UKF,14,30,126.079744
+bounded,3,CA-EKF,15,30,127.916499
+bounded,3,IMM-EKF,16,30,128.299463
+bounded,3,MA,17,30,141.307772
+bounded,3,AlphaBeta,18,30,167.929832
+bounded,4,Astra Direct,1,30,43.336969
+bounded,4,Transformer,2,30,43.774501
+bounded,4,LSTM,3,30,49.345305
+bounded,4,Robust-LS,4,30,53.131556
+bounded,4,Gated CT,5,30,54.229092
+bounded,4,CV-EKF,6,30,89.381449
+bounded,4,Astra Hybrid,7,30,92.448455
+bounded,4,Polar-KF,8,30,109.502298
+bounded,4,Equal blend,9,30,110.657498
+bounded,4,Raw,10,30,110.676731
+bounded,4,PF,11,30,112.929224
+bounded,4,UKF,12,30,118.515114
+bounded,4,CT-EKF,13,30,119.012617
+bounded,4,IMM-UKF,14,30,125.220982
+bounded,4,IMM-EKF,15,30,127.705132
+bounded,4,CA-EKF,16,30,130.257164
+bounded,4,MA,17,30,139.500567
+bounded,4,AlphaBeta,18,30,175.435322
+bounded,5,Astra Direct,1,30,43.599524
+bounded,5,Transformer,2,30,44.438037
+bounded,5,LSTM,3,30,47.982459
+bounded,5,Robust-LS,4,30,52.96456
+bounded,5,Gated CT,5,30,54.553692
+bounded,5,CV-EKF,6,30,89.199822
+bounded,5,Astra Hybrid,7,30,92.840294
+bounded,5,Polar-KF,8,30,109.071192
+bounded,5,Equal blend,9,30,111.292711
+bounded,5,Raw,10,30,112.474187
+bounded,5,PF,11,30,114.864515
+bounded,5,UKF,12,30,120.865372
+bounded,5,CT-EKF,13,30,121.221184
+bounded,5,IMM-UKF,14,30,128.720097
+bounded,5,IMM-EKF,15,30,129.995937
+bounded,5,CA-EKF,16,30,130.3998
+bounded,5,MA,17,30,144.184833
+bounded,5,AlphaBeta,18,30,174.706472
+bounded,6,Gated CT,1,30,41.175702
+bounded,6,Astra Direct,2,30,42.851484
+bounded,6,Transformer,3,30,43.612401
+bounded,6,LSTM,4,30,48.602247
+bounded,6,Robust-LS,5,30,52.361205
+bounded,6,CV-EKF,6,30,88.918187
+bounded,6,Astra Hybrid,7,30,92.463164
+bounded,6,Polar-KF,8,30,109.473864
+bounded,6,Raw,9,30,110.490026
+bounded,6,Equal blend,10,30,110.570434
+bounded,6,PF,11,30,114.644208
+bounded,6,UKF,12,30,118.008585
+bounded,6,CT-EKF,13,30,118.787111
+bounded,6,IMM-UKF,14,30,126.269826
+bounded,6,IMM-EKF,15,30,128.406842
+bounded,6,CA-EKF,16,30,131.02591
+bounded,6,MA,17,30,141.78055
+bounded,6,AlphaBeta,18,30,174.362681
+bounded,7,Astra Direct,1,30,44.13717
+bounded,7,Transformer,2,30,44.48729
+bounded,7,LSTM,3,30,48.337857
+bounded,7,Robust-LS,4,30,53.000864
+bounded,7,Gated CT,5,30,54.209734
+bounded,7,CV-EKF,6,30,88.913512
+bounded,7,Astra Hybrid,7,30,92.59068
+bounded,7,Polar-KF,8,30,109.587619
+bounded,7,Raw,9,30,111.333395
+bounded,7,Equal blend,10,30,111.349587
+bounded,7,PF,11,30,114.356222
+bounded,7,UKF,12,30,120.308271
+bounded,7,CT-EKF,13,30,120.669196
+bounded,7,IMM-UKF,14,30,127.129791
+bounded,7,IMM-EKF,15,30,128.946608
+bounded,7,CA-EKF,16,30,131.621726
+bounded,7,MA,17,30,138.968175
+bounded,7,AlphaBeta,18,30,176.079089
+bounded,8,Transformer,1,30,43.806735
+bounded,8,Astra Direct,2,30,44.066567
+bounded,8,LSTM,3,30,48.81056
+bounded,8,Robust-LS,4,30,52.720728
+bounded,8,Gated CT,5,30,54.415033
+bounded,8,CV-EKF,6,30,88.900671
+bounded,8,Astra Hybrid,7,30,92.53586
+bounded,8,Polar-KF,8,30,108.898066
+bounded,8,Raw,9,30,109.256644
+bounded,8,Equal blend,10,30,110.690181
+bounded,8,PF,11,30,112.984169
+bounded,8,UKF,12,30,119.542631
+bounded,8,CT-EKF,13,30,119.924661
+bounded,8,IMM-UKF,14,30,128.407825
+bounded,8,IMM-EKF,15,30,130.368204
+bounded,8,CA-EKF,16,30,130.632989
+bounded,8,MA,17,30,133.152812
+bounded,8,AlphaBeta,18,30,172.954526
+bounded,9,Astra Direct,1,30,43.326801
+bounded,9,Transformer,2,30,44.808099
+bounded,9,LSTM,3,30,49.455455
+bounded,9,Gated CT,4,30,52.953896
+bounded,9,Robust-LS,5,30,53.351328
+bounded,9,CV-EKF,6,30,89.476369
+bounded,9,Astra Hybrid,7,30,93.122
+bounded,9,Polar-KF,8,30,110.198465
+bounded,9,Raw,9,30,110.630623
+bounded,9,Equal blend,10,30,111.739346
+bounded,9,PF,11,30,114.831823
+bounded,9,UKF,12,30,120.498143
+bounded,9,CT-EKF,13,30,120.890298
+bounded,9,IMM-UKF,14,30,128.72683
+bounded,9,IMM-EKF,15,30,130.952733
+bounded,9,CA-EKF,16,30,132.216625
+bounded,9,MA,17,30,142.712812
+bounded,9,AlphaBeta,18,30,176.478209
+bounded,10,Transformer,1,30,43.475225
+bounded,10,Astra Direct,2,30,43.84128
+bounded,10,LSTM,3,30,48.37401
+bounded,10,Robust-LS,4,30,52.582947
+bounded,10,Gated CT,5,30,53.915591
+bounded,10,CV-EKF,6,30,88.337726
+bounded,10,Astra Hybrid,7,30,91.854308
+bounded,10,Polar-KF,8,30,108.46069
+bounded,10,Equal blend,9,30,110.173147
+bounded,10,Raw,10,30,111.642627
+bounded,10,PF,11,30,113.292723
+bounded,10,UKF,12,30,119.079667
+bounded,10,CT-EKF,13,30,119.459263
+bounded,10,IMM-UKF,14,30,127.492625
+bounded,10,IMM-EKF,15,30,129.436915
+bounded,10,CA-EKF,16,30,130.220856
+bounded,10,MA,17,30,138.164777
+bounded,10,AlphaBeta,18,30,174.367092
+bounded,11,Astra Direct,1,30,35.804801
+bounded,11,Transformer,2,30,42.009033
+bounded,11,LSTM,3,30,46.070006
+bounded,11,Robust-LS,4,30,50.792563
+bounded,11,Gated CT,5,30,54.071257
+bounded,11,CV-EKF,6,30,84.586513
+bounded,11,Astra Hybrid,7,30,88.338956
+bounded,11,PF,8,30,103.821574
+bounded,11,Polar-KF,9,30,107.226328
+bounded,11,Equal blend,10,30,107.623795
+bounded,11,Raw,11,30,108.418488
+bounded,11,UKF,12,30,116.778655
+bounded,11,CT-EKF,13,30,117.03852
+bounded,11,IMM-UKF,14,30,125.985037
+bounded,11,IMM-EKF,15,30,127.925301
+bounded,11,CA-EKF,16,30,128.601476
+bounded,11,MA,17,30,140.431804
+bounded,11,AlphaBeta,18,30,171.325325
+bounded,12,Astra Direct,1,30,44.162092
+bounded,12,Transformer,2,30,44.498049
+bounded,12,LSTM,3,30,48.959871
+bounded,12,Robust-LS,4,30,52.866573
+bounded,12,Gated CT,5,30,54.629898
+bounded,12,CV-EKF,6,30,89.183146
+bounded,12,Astra Hybrid,7,30,92.904035
+bounded,12,Polar-KF,8,30,109.253844
+bounded,12,Raw,9,30,111.347883
+bounded,12,Equal blend,10,30,111.703305
+bounded,12,PF,11,30,114.824558
+bounded,12,UKF,12,30,121.103313
+bounded,12,CT-EKF,13,30,121.469935
+bounded,12,IMM-UKF,14,30,128.537294
+bounded,12,IMM-EKF,15,30,130.201335
+bounded,12,CA-EKF,16,30,131.522289
+bounded,12,MA,17,30,143.855014
+bounded,12,AlphaBeta,18,30,175.142767
+bounded,13,Astra Direct,1,30,42.83899
+bounded,13,Transformer,2,30,43.639274
+bounded,13,LSTM,3,30,47.168304
+bounded,13,Robust-LS,4,30,50.635708
+bounded,13,Gated CT,5,30,54.109287
+bounded,13,CV-EKF,6,30,86.236084
+bounded,13,Astra Hybrid,7,30,88.302978
+bounded,13,Raw,8,30,92.555469
+bounded,13,Polar-KF,9,30,98.761826
+bounded,13,Equal blend,10,30,102.604081
+bounded,13,UKF,11,30,107.551688
+bounded,13,CT-EKF,12,30,107.718858
+bounded,13,PF,13,30,109.4185
+bounded,13,IMM-UKF,14,30,114.364459
+bounded,13,IMM-EKF,15,30,115.929664
+bounded,13,CA-EKF,16,30,120.90108
+bounded,13,MA,17,30,138.080499
+bounded,13,AlphaBeta,18,30,144.812426
+bounded,14,Astra Direct,1,30,43.447559
+bounded,14,Transformer,2,30,44.09408
+bounded,14,LSTM,3,30,48.515898
+bounded,14,Robust-LS,4,30,52.738264
+bounded,14,Gated CT,5,30,54.194266
+bounded,14,CV-EKF,6,30,88.226765
+bounded,14,Astra Hybrid,7,30,91.943469
+bounded,14,Polar-KF,8,30,108.369432
+bounded,14,Equal blend,9,30,110.591879
+bounded,14,Raw,10,30,112.493826
+bounded,14,PF,11,30,114.236481
+bounded,14,UKF,12,30,120.451959
+bounded,14,CT-EKF,13,30,120.80016
+bounded,14,IMM-UKF,14,30,127.037345
+bounded,14,IMM-EKF,15,30,129.18055
+bounded,14,CA-EKF,16,30,129.601865
+bounded,14,MA,17,30,143.160506
+bounded,14,AlphaBeta,18,30,171.030203
+bounded,15,Astra Direct,1,30,43.930796
+bounded,15,Transformer,2,30,44.048298
+bounded,15,LSTM,3,30,48.175107
+bounded,15,Robust-LS,4,30,51.500896
+bounded,15,Gated CT,5,30,52.665255
+bounded,15,CV-EKF,6,30,86.537781
+bounded,15,Astra Hybrid,7,30,90.206758
+bounded,15,Polar-KF,8,30,105.159799
+bounded,15,Equal blend,9,30,106.60184
+bounded,15,Raw,10,30,108.194241
+bounded,15,UKF,11,30,112.838201
+bounded,15,CT-EKF,12,30,112.890638
+bounded,15,PF,13,30,113.56124
+bounded,15,IMM-UKF,14,30,124.19348
+bounded,15,IMM-EKF,15,30,124.58841
+bounded,15,CA-EKF,16,30,127.753263
+bounded,15,MA,17,30,131.429998
+bounded,15,AlphaBeta,18,30,160.518707

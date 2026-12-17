@@ -1,12 +1,62 @@
 # State Estimation Bench
 
+**Astra가 5초간의 거리와 방위각 관측만으로 현재 위치와 속도를 얼마나 잘 추정할까?** PC에서 동일한 관측을 사용해 실험한다. Python과 NumPy만으로 저장된 결과를 재현할 수 있다.
+
+[실험 설계와 재현](PROTOCOL.md#2차-시험--궤적과-잡음) · [Astra 포함 비교표](results/noise/summary.csv) · [조건별 변화](results/noise/changes.csv) · [사례별 오차](results/noise/endpoints.csv) · [응답 시간](results/noise/cli.csv)
+
+## 2차 실험 · 궤적 272개와 관측 오류 18종
+
+2026-12-17에 기동과 잡음의 조합을 늘렸다. PC 추정기 16종으로 9,216개 관측열을 처리했다. 그중 128개를 골라 GPT-6.3-Astra에서 직접 추정과 가중치 선택을 각각 한 번씩 실행했다. 아래 비교는 **Astra를 포함해 18종 모두가 같은 입력을 본 경우**에 한한다. 1차 실험과 독립된 표다.
+
+위치와 속도는 각각 RMSE다. 전체 18종 중 8종을 표시했다.
+
+| 추정 방식 | A 위치 (m) | A 속도 (m/s) | B 위치 (m) | B 속도 (m/s) |
+|---|---:|---:|---:|---:|
+| Astra Direct | 45.67 | 63.28 | 43.22 | 23.31 |
+| Astra Hybrid | 82.34 | 90.96 | 91.54 | 31.79 |
+| AlphaBeta | 73.58 | 85.38 | 171.33 | 103.44 |
+| IMM-UKF | 79.91 | 82.04 | 126.24 | 77.32 |
+| CV-EKF | 92.73 | 110.23 | 88.00 | 28.67 |
+| LSTM | 92.76 | 111.08 | 48.25 | 19.95 |
+| Transformer | 96.90 | 111.63 | 43.73 | 18.64 |
+| Gated CT | 842.46 | 198.71 | 53.12 | 23.77 |
+
+- **A · 형태별 96건.** Astra Direct의 위치 RMSE가 45.67 m로 가장 작았다. 개별 사례에서는 96개 중 30개에서 가장 가까웠다. 기준 잡음 16건에서는 13.42 m, 복합 오류 16건에서는 65.23 m였다. 같은 4개 궤적에서 마지막 1초 관측만 없애면 8.18 m에서 98.95 m로 커졌다.
+- **B · 가속도 제한 32건.** 기준 잡음에서는 LSTM이 13.12 m로 1위, Astra Direct가 18.21 m로 14위였다. 복합 오류에서는 Astra Direct가 58.35 m로 1위였다. 32건을 합치면 Astra 43.22 m와 Transformer 43.73 m의 차이는 0.51 m였다. [경로를 한 개씩 제외한 16회 재집계](results/noise/leave_one_out.csv) 중 3회는 Transformer가 앞섰다. B에서 속도 RMSE가 가장 낮은 것은 Transformer였다.
+
+![16 trajectories with nominal noise, actual observations and Astra Direct estimates](results/noise/paths.png)
+
+A의 같은 경로를 조건별로 반복했다. 8자·나선·지그재그는 짧은 시간에 급격한 변화를 주려는 수학적 경로다. B는 가속도 크기를 12 m/s² 이하로 제한하고 시작 위치와 속도를 바꿨다. 두 시험은 표본 수, 거리 분포와 오류 구성도 다르다. 각 셀에서 모델 응답은 한 번이므로 수치의 재현성은 별도로 확인해야 한다.
+
+### PC 추정기 16종의 전체 시험
+
+| 표본 | 위치 RMSE 최저 | 속도 RMSE 최저 |
+|---|---:|---:|
+| [형태별 4,608건](results/noise/grid_summary.csv) | α-β 필터 68.48 m | IMM-UKF 88.19 m/s |
+| [가속도 제한 4,608건](results/noise/bounded_grid_summary.csv) | Transformer 72.94 m | Robust-LS 20.45 m/s |
+
+가속도 제한군의 위치 RMSE는 Transformer 72.94 m, LSTM 73.31 m, Robust-LS 73.89 m로 비슷했다. 이상치가 5개 연속 들어간 조건에서는 Gated CT가 24.40 m로 가장 작았다. 반면 거리·각도 표준편차가 모두 명목값의 5배인 조건에서는 Gated CT가 관측 12,800개 중 11,224개를 거부했다. 256건 중 192건은 마지막 1초에 한 번도 보정하지 못했다. [같은 관측을 실제 잡음 표준편차로 재평가](results/noise/gate.csv)하면 이 조건의 위치 RMSE는 1,831.59 m에서 83.23 m로 줄었다. 이 진단은 주 순위에서 제외했다.
+
+### 대화형 결과 보기
+
+```bash
+python -m pip install -r requirements.txt
+python noise_score.py
+```
+
+생성된 `out/noise/index.html`을 브라우저로 열면 궤적과 관측을 재생하고, 추정 방식을 바꿔 최종 오차를 비교할 수 있다. PC 전체 조합 탭에서 추정기별로 16 × 18개 칸을 선택할 수 있다. [A 원응답](results/noise/shape.jsonl), [B 원응답](results/noise/bounded.jsonl), [표본과 가중치](results/noise/windows.csv), [A 전체 조합](results/noise/grid.csv), [B 전체 조합](results/noise/bounded_grid.csv)도 제공한다.
+
+---
+
+## 1차 실험 · 32개 관측열
+
 **거리와 방위각을 5초간 관측하면 현재 위치와 속도를 얼마나 정확하게 알아낼 수 있을까?**
 
 [실험 방법](PROTOCOL.md) · [18종 비교표](results/summary.csv) · [사례별 추정값](results/endpoints.csv) · [Astra 응답](results/astra.jsonl) · [반복 실험](results/checks.csv)
 
 [레이더 벤치](https://github.com/SungJaeYu/radar-tracking-bench)에서 쓰던 합성 기동과 센서를 PC에서 실행했다. 32개 관측열마다 같은 51개 시점을 제공하고 마지막 시점 하나를 채점했다. Astra는 Codex CLI에서 GPT-6.3-Astra를 호출했다. 나머지 계산에는 Python과 NumPy만 필요하다.
 
-## 전체 2위와 기본 기동 13위
+### 전체 2위와 기본 기동 13위
 
 Astra Direct의 전체 위치 RMSE는 **17.84 m**였다. 기본 기동 20개에서는 입자 필터가 11.14 m, Astra가 15.10 m였다. 두 방법의 순위가 바뀐 가장 큰 이유는 연속 이상치 두 건이었다.
 
@@ -51,7 +101,7 @@ Astra Direct는 위치·속도 네 값을 직접 출력했다. Hybrid는 새 세
 
 [보조 실험](results/checks.csv)에는 C03·C11·C21·C25만 사용했다. 네 사례의 위치 RMSE가 low 29.32 m, medium 26.30 m, high 20.07 m였다. 동일한 medium 반복에서는 15.03 m가 나왔다. 특히 C21은 medium 두 응답이 위치 기준 22.83 m 떨어졌다. 추론 수준 효과와 출력 변동을 분리하려면 더 많은 반복이 필요하다.
 
-## 실행
+### 1차 실험 실행
 
 ```bash
 python -m pip install -r requirements.txt

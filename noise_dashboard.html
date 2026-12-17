@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>궤적과 잡음에 따른 추정 오차 · State Estimation Bench</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f5f8;--ink:#152a40;--mut:#586a7e;--line:#dce3eb;--blue:#1558c8;--light:#eaf2ff;--orange:#ab4909;--dark:#102945}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:1280px;padding:0 34px 42px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,3.6vw,45px);line-height:1.22;letter-spacing:-.055em}
+h2{font-size:19px;letter-spacing:-.04em}h3{font-size:15px}
+p,small{color:var(--mut)}small,.small{font-size:12px}
+button,select{cursor:pointer;min-width:0;color:inherit;font:inherit;letter-spacing:inherit;line-height:1.4;border:1px solid var(--line);border-radius:9px;background:white;padding:8px 12px;transition:background .12s,border-color .12s}
+select{max-width:100%;font-weight:600}button:hover:not(:disabled),select:hover{border-color:var(--blue)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3b87d9;outline-offset:3px}
+button:disabled{cursor:default}button[aria-pressed=true]{color:var(--blue);background:var(--light);border-color:var(--blue)}
+[hidden]{display:none!important}
+.mono,.badge,.rankN,.brand{font:600 11px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.06em}
+.flex,.row,.brand,.switch,.tabs,.legend,.scrub,.bar{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid #d5dee7}
+.brand{font-family:inherit;font-weight:800;letter-spacing:.13em}
+.badge{color:var(--blue)}
+.hero{padding:27px 0 24px;align-items:flex-end}
+.hero p{margin:9px 0 0}
+.switch{border-radius:11px;border:1px solid #d2dce6;background:#e8edf3;padding:3px;gap:2px}
+.switch button{border:none;background:none;font-weight:650;padding:9px 17px;color:var(--mut)}
+.switch button[aria-pressed=true]{color:white;background:var(--dark)}
+.tabs{border-bottom:1px solid #cdd8e3;gap:22px}
+.tabs button{padding:11px 1px 10px;border-radius:0;border:none;border-bottom:3px solid transparent;background:none;font-weight:700;color:var(--mut);font-size:15px}
+.tabs button[aria-pressed=true]{color:var(--blue);border-color:var(--blue);background:none}
+.tabs span{font-size:12px;margin-left:5px}
+#scope{margin:14px 0;font-size:13px}
+#kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border-radius:14px;overflow:hidden;background:var(--line);border:1px solid var(--line);margin-bottom:16px}
+.kpi{background:white;padding:15px 22px}
+.kpi strong{font-size:30px;line-height:1.3;letter-spacing:-.04em}.kpi b{font-size:13px;font-weight:600}.kpi .value{margin-top:2px}
+.direct{color:var(--orange)}.comp{color:var(--blue)}
+.layout,.plot-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.34fr);gap:16px;margin:0 0 16px}
+.card{padding:19px;background:white;border:1px solid var(--line);border-radius:14px;min-width:0}
+.card>p{font-size:13px;margin:4px 0 13px}
+#gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.path{position:relative;padding:7px 3px 8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;font-size:12px;font-weight:650;line-height:1.25;color:#314961}
+.path svg{width:100%;height:61px;color:#4b708e}
+.path[aria-pressed=true] svg{color:var(--blue)}.path[aria-pressed=true]{box-shadow:inset 0 0 0 .5px var(--blue)}
+.path .mono{position:absolute;left:6px;top:5px;font-size:10px;color:var(--mut)}
+.path span:last-child{max-width:100%;overflow-wrap:anywhere;min-height:2.5em;display:grid;align-items:center}
+#thumbnote{margin:12px 0 0;font-size:12px}
+#noiseList{display:flex;flex-wrap:wrap;gap:5px;margin:11px 0 12px}
+#noiseList button{font-size:12px;font-weight:650;padding:6px 9px;background-color:#f7f9fc;border-radius:20px}
+#noiseList button[aria-pressed=true]{background:var(--blue);color:white}
+#caseid{font-size:11px;color:var(--mut)}
+.plot-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1px;background:#36526e;border-radius:10px;overflow:hidden;margin:0}
+.plot{background:var(--dark);color:#d3e3f1;padding:11px 10px 4px;font-size:12px}
+.plot svg{width:100%;height:219px;display:block}
+.scrub{margin:9px 0 0;gap:8px}
+.scrub input{flex:1;min-width:0;accent-color:var(--blue)}
+.scrub output{font:600 12px ui-monospace,monospace;min-width:51px}
+.scrub button{padding:5px 10px;font-size:12px}
+.legend{font-size:12px;gap:7px 14px;flex-wrap:wrap;margin:10px 0 12px}
+.legend .flex{gap:5px}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#89a4c1}
+.legend .actual{height:2px;width:13px;border-radius:0;background:#189680}
+.legend .pin{border-radius:0;transform:rotate(45deg);background:#ec8128}
+.legend .cmp{width:10px;height:10px;background:transparent;border:2px solid var(--blue)}
+#compare{padding:4px 6px;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:right}
+td,th{padding:7px 5px;border-bottom:1px solid #e8edf3}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:var(--mut);font-weight:500}
+tr:last-child td{border:0}td:first-child,td:last-child{font-weight:650}
+#caption{font-size:12px;margin:7px 0 0}
+#basis{font-size:12px}
+.bar{width:100%;text-align:left;border-radius:6px;gap:7px;padding:6px 7px;border:1px solid transparent;line-height:1.25;font-size:13px}
+.bar[aria-pressed=true]{border-color:transparent}
+.bar.direct{background:#fff2e6}.bar strong{width:106px}.bar em{flex:1;background:#eef2f6;height:7px;border-radius:3px}
+.bar em i{background:#8ea9c4;display:block;height:100%;border-radius:inherit}
+.bar.comp em i{background:var(--blue)}.bar.direct em i{background:#e88537}
+.bar b{width:71px;text-align:right}.rankN{color:var(--mut);width:19px}
+#conditions td button{text-align:left;font-size:12px;font-weight:650;padding:7px;max-width:100%;overflow-wrap:anywhere}
+#conditions tr.active{background:#f2f7ff}
+.caseNote{margin:16px 0 0;padding:15px;background:#f0f5fa;border-radius:10px}
+.caseNote p{margin:7px 0 0;font-size:13px}
+#heatcard{margin-bottom:16px}
+#heatBox{overflow:auto;max-height:660px;margin-top:10px;overscroll-behavior-x:contain}
+#heat{border-spacing:2px;background:#fff;border-collapse:separate;table-layout:fixed;min-width:967px}
+#heat th,#heat td{background:#fff;border:none;padding:0;font-size:11px;text-align:center}
+#heat th:first-child{width:128px;text-align:left;position:sticky;left:0;z-index:1}
+#heat thead th{position:sticky;top:0;height:28px;z-index:2}
+#heat thead th:first-child{z-index:3}
+#heat .active{color:var(--blue);font-weight:800}
+#heat button{width:100%;padding:8px 0;border:1px solid transparent;border-radius:4px;font:600 11px/1.25 ui-monospace,monospace}
+#heat button:is(:hover,[aria-pressed=true]){box-shadow:inset 0 0 0 2px #fba94c}
+#heat button:focus-visible{outline-offset:-2px}
+#ramp{height:10px;width:115px;border-radius:2px;background:linear-gradient(90deg,#e9f2fd,#103d8d)}
+#noiseKey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 12px;margin-top:13px}
+#noiseKey button{font-size:12px;padding:6px;text-align:left;background:#f3f6fa;border:1px solid transparent;overflow-wrap:anywhere}
+#noiseKey button[aria-pressed=true]{background:var(--light);border-color:var(--blue)}
+#noiseKey b{margin-right:6px;color:var(--blue)}
+footer{border-top:1px solid var(--line);padding:17px 4px 0}
+footer p{font-size:12px;margin-bottom:6px}
+@media(max-width:1010px){
+ main{padding:0 16px 28px}.layout{grid-template-columns:minmax(0,1fr)}
+ .plot svg{height:240px}#gallery{grid-template-columns:repeat(8,minmax(0,1fr))}
+ #noiseKey{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:770px){
+ #gallery{grid-template-columns:repeat(4,minmax(0,1fr))}.path svg{height:48px}.path span:last-child{min-height:1.35em}
+ .kpi{padding:12px}.kpi strong{font-size:24px}.kpi .row{gap:1px}
+ #noiseKey{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:22px 0 12px}
+ .hero p{font-size:13px}.switch{width:100%}.switch button{flex:1}.tabs{gap:14px}.tabs button{font-size:14px}
+}
+@media(max-width:530px){
+ main{padding:0 10px 26px}.card{padding:13px 11px}header{padding:12px 0}.brand{font-size:10px;letter-spacing:.07em}
+ #scope{font-size:12px}.small,small{font-size:11px}
+ .badge{font-size:10px}.kpi{padding:10px 7px}.kpi strong{font-size:clamp(17px,5.2vw,25px)}.kpi b{font-size:11px}
+ .kpi .row{display:block}.kpi .row small{display:block;min-height:1.5em}.kpi .value{white-space:nowrap}.kpi .value small{font-size:10px}
+ h2{font-size:17px}#gallery{gap:4px}.path{font-size:11px;letter-spacing:-.04em;padding:4px 2px 5px}
+ .path span:last-child{min-height:2.5em}.path svg{height:41px}.path .mono{font-size:9px;top:4px;left:4px}
+ .plot-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.plot{padding:8px 5px 2px;font-size:11px}.plot svg{height:180px}
+ .scrub{gap:5px}.scrub button{padding:6px}.legend{gap:7px 9px;font-size:11px}
+ #noiseList button{padding:6px 8px;font-size:11px}.bar{padding:7px 3px;font-size:12px}.bar strong{width:93px}
+ .bar b{width:61px}.bar .rankN{width:16px}
+ th,td{padding:8px 2px;font-size:11px}#conditions td button{font-size:11px;padding:6px 4px}
+ #noiseKey{grid-template-columns:repeat(2,minmax(0,1fr))}#heat th:first-child{width:104px}
+ .tabs button{font-size:13px}.tabs span{font-size:11px;margin-left:2px}.tabs{gap:12px}.layout{gap:12px;margin:0 0 12px}
+}
+#pools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+#pools button{text-align:left;padding:13px 16px}
+#pools b{font-size:15px}
+#pools small{display:block;margin-top:4px}
+#pools [aria-pressed=true]{box-shadow:inset 0 0 0 .5px var(--blue)}
+#pools [aria-pressed=true] small{color:#365475}
+#pools .mono{margin-right:6px;color:var(--blue)}
+@media(max-width:530px){#pools button{padding:10px}#pools{gap:5px}#pools b{font-size:13px}#pools small{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header class="row">
+ <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#1558c8"/><path d="M5 21 Q12 6 16 16T25 8" stroke="#fff" fill="none" stroke-width="2"/><circle cx="24" cy="9" r="3" fill="#ffbe77"/></svg>STATE ESTIMATION BENCH</div>
+ <span class="badge">02 / MOTION + NOISE</span>
+</header>
+<div class="row hero">
+ <div><h1>궤적과 잡음에 따른 추정 오차</h1><p>합성 레이더가 관측한 5초 동안의 거리와 방위각으로 마지막 위치와 속도를 추정했습니다.</p></div>
+ <div class="switch" aria-label="오차 기준"><button id="position">위치 오차</button><button id="velocity">속도 오차</button></div>
+</div>
+<div id="pools" aria-label="궤적 실험 선택">
+<button id="shape"><span class="mono">A</span><b>형태별 시험</b><small>급기동을 포함한 고정 궤적 16개</small></button>
+<button id="bounded"><span class="mono">B</span><b>가속도 제한</b><small>12 m/s² 이하 · 16종의 경로 256개</small></button>
+</div>
+<nav class="tabs" aria-label="비교 범위"><button id="paired">Astra 포함 비교 <span id="count">96건</span></button><button id="cpu">PC 전체 조합 <span>4,608건</span></button></nav>
+<p id="scope"></p>
+<div id="kpis" aria-live="polite"></div>
+<div id="lab" class="layout">
+ <section class="card">
+  <div class="row"><h2>궤적 선택</h2><span class="mono">16 PATHS</span></div>
+  <p>경로별로 축척이 다릅니다. 빈 원은 출발점, 채운 원은 도착점입니다.</p>
+  <div id="gallery"></div>
+  <p id="thumbnote">각 궤적에서 공통 조건 2개와 추가 조건 4개를 시험했습니다. 선택한 조건이 없는 궤적은 기본 잡음으로 전환됩니다.</p>
+ </section>
+ <section class="card" id="focus">
+  <div class="row"><h2 id="pathName"></h2><span class="mono" id="caseid"></span></div>
+  <div id="noiseList" aria-label="해당 궤적의 잡음 조건"></div>
+  <div class="plot-grid">
+   <div class="plot">경로 · 북 ↑ 동 →<svg id="track" role="img" aria-label="정답 궤적과 레이더 관측"></svg></div>
+   <div class="plot"><span id="deltaTitle"></span><svg id="delta" role="img" aria-label="정답 기준 오차 벡터"></svg></div>
+  </div>
+  <div class="scrub">
+   <button id="play">재생</button><input type="range" min="0" max="50" value="50" id="time" aria-label="관측 시점"><output id="instant" for="time"></output><button id="end">마지막</button>
+  </div>
+  <div class="legend">
+    <span class="flex"><i class="actual"></i>정답</span><span class="flex"><i></i>관측</span><span class="flex direct"><i class="pin"></i>Astra Direct</span><span class="flex comp"><i class="cmp"></i><select id="compare" aria-label="비교 추정기"></select></span>
+  </div>
+  <table><thead><tr><th id="measure"></th><th>동쪽</th><th>북쪽</th><th>오차 크기</th></tr></thead><tbody id="vectors"></tbody></table>
+  <p id="caption"></p>
+ </section>
+</div>
+<section id="heatcard" class="card" hidden>
+ <div class="row"><h2>궤적별 잡음 영향</h2><select id="heatMethod" aria-label="색상표 추정기"></select></div>
+ <p>숫자는 난수 시드 16개의 RMSE입니다. 열 번호는 아래 조건과 대응합니다. 칸을 누르면 해당 조합의 추정기 순위를 확인할 수 있습니다.</p>
+ <div class="row small"><span id="scaleTitle"></span><div class="flex"><span id="minLegend"></span><i id="ramp"></i><span id="maxLegend"></span></div></div>
+ <div id="heatBox" tabindex="0" aria-label="가로 스크롤이 가능한 오차표"><table id="heat"></table></div>
+ <div id="noiseKey"></div>
+</section>
+<div class="layout" id="analysis">
+ <section class="card">
+  <div class="row"><h2 id="rankTitle"></h2><select id="basis" aria-label="순위 표본 범위"></select></div>
+  <p id="rankNote"></p><div id="ranking"></div>
+ </section>
+ <section class="card">
+  <div class="row"><h2 id="detailTitle"></h2><small id="detailUnit"></small></div>
+  <p id="detailNote"></p>
+  <table><thead id="head"></thead><tbody id="conditions"></tbody></table>
+  <div id="note" class="caseNote"></div>
+  <div id="common" class="caseNote"></div>
+ </section>
+</div>
+<footer>
+ <p>RMSE는 각 사례의 동쪽·북쪽 오차 크기를 제곱해 평균한 뒤 제곱근을 취한 값입니다. 값이 작을수록 정확합니다. 같은 궤적을 여러 조건에서 반복한 결과이므로 모든 사례가 독립적인 비행은 아닙니다.</p>
+ <p>Astra Direct는 위치와 속도를 직접 출력했습니다. Astra Hybrid는 Astra가 정한 가중치로 등속·등가속·선회 EKF 결과를 합쳤습니다. 두 방식은 Codex CLI에서 실행했습니다. 실시간 추적 성능은 측정하지 않았습니다.</p>
+</footer>
+</main>
+<script>
+'use strict';
+const data=__NOISE_DATA__;
+let {paths,profiles,methods,cases,grid}=data;
+let limited=false;
+const $=id=>document.getElementById(id), round=n=>n.toFixed(2), num=i=>String(i+1).padStart(2,'0');
+let direct=methods.indexOf('Astra Direct'), hybrid=methods.indexOf('Astra Hybrid');
+let byPath=paths.map((name,i)=>cases.filter(c=>c.m===i));
+let matrix=grid.flat(), cpuN=matrix[0].length, names=methods.slice(0,cpuN);
+const option=(s,label,value)=>s.add(new Option(label,value));
+const pressed=(el,yes)=>el.setAttribute('aria-pressed',String(yes));
+const title=()=>metric?'속도':'위치', unit=()=>metric?'m/s':'m';
+const label=()=>title()+' RMSE ('+unit()+')';
+const endpoint=c=>c.truth.at(-1);
+const error=(c,k)=>Math.hypot(...[2*metric,2*metric+1].map(j=>c.estimates[k][j]-endpoint(c)[j]));
+const rms=xs=>Math.sqrt(xs.reduce((a,x)=>a+x*x,0)/xs.length);
+const sort=xs=>xs.map((v,k)=>({k,v})).sort((a,b)=>a.v-b.v);
+const pairedScore=samples=>sort(methods.map((_,k)=>rms(samples.map(c=>error(c,k)))));
+const cpuScore=cells=>sort(names.map((_,k)=>rms(cells.map(arr=>arr[k][metric]))));
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const active=(a,b)=>a===b?'true':'false';
+let metric=0,cpu=false,m=10,p=0,compare=Math.max(0,methods.indexOf('Gated CT')),heatK=compare,hm=10,hp=0;
+let frame=50,interval=0;
+function current(){return byPath[m].find(c=>c.p===p)}
+function mapPoints(points,w,h,pad,top=0){
+  const ext=[0,1].map(i=>{const xs=points.map(pt=>pt[i]);return [Math.min(...xs),Math.max(...xs)]});
+  const scale=Math.min(...ext.map(([l,r],i)=>((i?h-top:w)-2*pad)/Math.max(r-l,.001)));
+  const xy=(pt,i)=>(i?(h+top):w)/2+(i?-1:1)*(pt[i]-(ext[i][0]+ext[i][1])/2)*scale;
+  return {x:pt=>xy(pt,0),y:pt=>xy(pt,1),coords:pts=>pts.map(pt=>round(xy(pt,0))+','+round(xy(pt,1))).join(' '),scale};
+}
+function gallery(){
+  $('gallery').innerHTML=byPath.map(([c],i)=>{
+    const v=c.truth,{x,y,coords}=mapPoints(v,88,57,5,10);
+    return '<button class="path" data-id="'+i+'" aria-pressed="'+active(i,m)+'"><span class="mono">'+num(i)+'</span>'+
+     '<svg viewBox="0 0 88 57" aria-hidden="true"><polyline points="'+coords(v)+'" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/>'+
+     '<circle cx="'+x(v[0])+'" cy="'+y(v[0])+'" r="4" fill="white" stroke="currentColor" stroke-width="1.4"/>'+
+     '<circle cx="'+x(v.at(-1))+'" cy="'+y(v.at(-1))+'" r="3.1" fill="currentColor"/></svg>'+
+     '<span>'+esc(paths[i])+'</span></button>';
+  }).join('');
+}
+function plot(local){
+  const el=$(local?'delta':'track'),w=el.clientWidth,h=el.clientHeight-23;
+  if(w<60||h<60)return;
+  const c=current(),t=endpoint(c);
+  const dots=c.rows.map(([sec,r,a])=>r===null?null:[r*Math.sin(a),r*Math.cos(a),sec]);
+  const project=pt=>local?[pt[metric*2]-t[metric*2],pt[metric*2+1]-t[metric*2+1]]:pt;
+  const [d,b]=[direct,compare].map(k=>project(c.estimates[k]));
+  const points=local?[d,b,d.map(z=>-z),b.map(z=>-z)]:[d,b,...c.truth,...dots.filter(Boolean)];
+  const {scale,x,y,coords}=mapPoints(points,w,h,11);
+  const mag=10**Math.floor(Math.log10(w*.32/scale)),step=mag*([5,2,1].find(j=>mag*j*scale<=w*.32)||1);
+  const pitch=step*scale;
+  let svg='';
+  for(let a=(w/2)%pitch;a<w;a+=pitch)svg+='<path d="M'+a+' 0V'+h+'" stroke="#24415f"/>';
+  for(let a=(h/2)%pitch;a<h;a+=pitch)svg+='<path d="M0 '+a+'H'+w+'" stroke="#24415f"/>';
+  if(local){
+    [d,b].forEach((pt,i)=>svg+='<path d="M'+w/2+' '+h/2+'L'+x(pt)+' '+y(pt)+'" stroke="'+(i?'#75bcff':'#ffb05c')+'" stroke-width="1.5" stroke-dasharray="3 3"/>');
+  }else{
+    for(const pt of dots.slice(0,frame+1))if(pt)svg+='<circle cx="'+x(pt)+'" cy="'+y(pt)+'" r="2.5" fill="#a9c4de" opacity=".8"><title>'+pt[2]+' s</title></circle>';
+    svg+='<polyline points="'+coords(c.truth.slice(0,frame+1))+'" fill="none" stroke="#59e1c6" stroke-width="2" stroke-linejoin="round"/>';
+    const start=c.truth[0];
+    svg+='<circle cx="'+x(start)+'" cy="'+y(start)+'" r="3.6" fill="#102945" stroke="#59e1c6" stroke-width="1.5"/>';
+  }
+  const here=local?[0,0]:c.truth[frame];
+  svg+='<path d="M-5 0H5M0 -5V5" transform="translate('+x(here)+' '+y(here)+')" stroke="white" stroke-width="2"/>';
+  if(local||frame===50)svg+='<path d="M0 -6L6 0L0 6L-6 0Z" fill="#ffac57" transform="translate('+x(d)+' '+y(d)+')"/>'+
+     '<circle cx="'+x(b)+'" cy="'+y(b)+'" r="7" stroke="#75bcff" stroke-width="2.6" fill="none"/>';
+  svg+='<path d="M3 '+(h+8)+'v5h'+pitch+'v-5" fill="none" stroke="#d7e5ee"/>'+
+    '<text x="'+(8+pitch)+'" y="'+(h+16)+'" font-size="10" fill="#d7e5ee">'+Number(step.toPrecision(3))+' '+(local?unit():'m')+'</text>';
+  el.innerHTML=svg;
+}
+function redraw(){if(!cpu){plot(false);plot(true)}}
+function moveFrame(i){
+  frame=i;
+  $('time').value=i;
+  $('instant').textContent=current().rows[i][0].toFixed(1)+' s';
+  plot(false);
+}
+function pause(){clearInterval(interval);interval=0;$('play').textContent='재생'}
+function showCase(){
+  const c=current(),t=endpoint(c);
+  $('pathName').textContent=paths[m];
+  $('caseid').textContent=c.id;
+  $('noiseList').innerHTML=byPath[m].map(a=>'<button data-id="'+a.p+'" aria-pressed="'+active(a.p,p)+'">'+esc(profiles[a.p])+'</button>').join('');
+  $('compare').value=compare;
+  $('deltaTitle').textContent='최종 '+title()+' 오차 · 정답 중심';
+  $('measure').textContent=title()+' ('+unit()+')';
+  $('vectors').innerHTML=[-1,direct,compare].map(k=>{
+    const v=k===-1?t:c.estimates[k], style=k===-1?'':k===direct?'direct':'comp';
+    return '<tr class="'+style+'"><td>'+esc(k===-1?'정답':methods[k])+'</td><td>'+round(v[2*metric])+'</td><td>'+round(v[2*metric+1])+'</td><td>'+(k===-1?'—':round(error(c,k)))+'</td></tr>';
+  }).join('');
+  const missing=c.rows.filter(r=>r[1]===null).length;
+  $('caption').textContent='관측 '+(c.rows.length-missing)+'회 · 누락 '+missing+'회. 재생은 왼쪽 경로에만 적용됩니다. 오른쪽 오차와 표는 마지막 5초 시점 기준입니다.';
+  moveFrame(frame);plot(true);
+}
+function kpis(){
+  const ranked=cpu?cpuScore(matrix):pairedScore(cases);
+  const keys=cpu?ranked.slice(0,3).map(r=>r.k):[direct,hybrid,compare===hybrid?ranked.find(a=>a.k<cpuN).k:compare];
+  $('kpis').innerHTML=keys.map(k=>{
+    const i=ranked.findIndex(a=>a.k===k);
+    return '<div class="kpi"><div class="row"><b>'+esc(methods[k])+'</b><small>'+(i+1)+'위 / '+ranked.length+'</small></div>'+
+      '<div class="value '+(k===direct?'direct':k===compare&&!cpu?'comp':'')+'"><strong>'+round(ranked[i].v)+'</strong> <small>'+unit()+'</small></div></div>';
+  }).join('');
+}
+function ranking(){
+  const basis=$('basis').value;
+  const set=cpu?(basis==='path'?grid[hm]:basis==='profile'?grid.map(row=>row[hp]):matrix):
+    (basis==='path'?byPath[m]:basis==='profile'?cases.filter(c=>c.p===p):cases);
+  const ranked=cpu?cpuScore(set):pairedScore(set);
+  const n=set.length*(cpu?16:1), key=cpu?heatK:compare;
+  const scope=basis==='path'?paths[cpu?hm:m]:basis==='profile'?profiles[cpu?hp:p]:'전체';
+  const hi=ranked.at(-1).v||1;
+  $('rankTitle').textContent=title()+' RMSE 순위';
+  $('rankNote').textContent=scope+' · '+n.toLocaleString('en-US')+'건 ('+unit()+'). 행을 누르면 '+(cpu?'오차표의 추정기가':'Astra와 비교할 추정기가')+' 바뀝니다.';
+  $('ranking').innerHTML=ranked.map(({k,v},i)=>'<button class="bar '+(k===direct?'direct':k===key?'comp':'')+'" data-id="'+k+'" '+(k===direct?'disabled':'aria-pressed="'+active(k,key)+'"')+'>'+
+    '<span class="rankN">'+num(i)+'</span><strong>'+esc(methods[k])+'</strong><em><i style="width:'+v*100/hi+'%"></i></em><b>'+round(v)+'</b></button>').join('');
+}
+function detail(){
+  $('detailUnit').textContent=cpu?label():title()+' 오차 ('+unit()+')';
+  if(cpu){
+    $('detailTitle').textContent=paths[hm]+' · '+profiles[hp];
+    $('detailNote').textContent='선택한 한 조합에서 16개 시드로 계산한 결과입니다.';
+    const scores=sort(grid[hm][hp].map(a=>a[metric]));
+    $('head').innerHTML='<tr><th>추정기</th><th>위치 (m)</th><th>속도 (m/s)</th></tr>';
+    $('conditions').innerHTML=scores.map(({k})=>'<tr class="'+(k===heatK?'active':'')+'"><td><button data-id="'+k+'">'+esc(names[k])+'</button></td><td>'+round(grid[hm][hp][k][0])+'</td><td>'+round(grid[hm][hp][k][1])+'</td></tr>').join('');
+    $('note').hidden=true;$('common').hidden=true;
+  }else{
+    $('detailTitle').textContent=paths[m]+' · '+byPath[m].length+'개 조건';
+    $('detailNote').textContent='각 조건당 한 번의 마지막 시점 오차입니다. 조건을 누르면 위에서 관측값을 확인할 수 있습니다.';
+    $('head').innerHTML='<tr><th>잡음 조건</th><th class="direct">Astra Direct</th><th class="comp">'+esc(methods[compare])+'</th><th>최소 오차</th></tr>';
+    $('conditions').innerHTML=byPath[m].map(c=>'<tr class="'+(p===c.p?'active':'')+'"><td><button data-id="'+c.p+'">'+esc(profiles[c.p])+'</button></td><td class="direct">'+round(error(c,direct))+'</td><td class="comp">'+round(error(c,compare))+'</td><td>'+round(Math.min(...methods.map((_,k)=>error(c,k))))+'</td></tr>').join('');
+    const base=byPath[m].find(c=>c.p===0),mix=byPath[m].find(c=>c.p===17);
+    const show=k=>esc(methods[k])+'　'+round(error(base,k))+' → '+round(error(mix,k))+' '+unit();
+    $('note').hidden=false;
+    $('common').hidden=false;
+    const overall=(k,noise)=>round(rms(cases.filter(c=>c.p===noise).map(c=>error(c,k))));
+    $('common').innerHTML='<h3>전체 16개 경로의 '+label()+'</h3><table><thead><tr><th>추정기</th><th>기준 잡음</th><th>복합 오류</th></tr></thead><tbody>'+
+      [...new Set([direct,hybrid,compare])].map(k=>'<tr><td>'+esc(methods[k])+'</td><td>'+overall(k,0)+'</td><td>'+overall(k,17)+'</td></tr>').join('')+'</tbody></table>';
+    $('note').innerHTML='<h3>기준 잡음에서 복합 오류로</h3><p class="direct">'+show(direct)+'</p><p class="comp">'+show(compare)+'</p><p>모든 궤적에서 두 조건을 함께 시험했습니다. 복합 오류에는 거리 드리프트, 연속 이상치와 마지막 관측 누락이 포함됩니다.</p>';
+  }
+}
+function heat(){
+  const values=matrix.map(arr=>arr[heatK][metric]);
+  const lo=Math.min(...values),hi=Math.max(...values);
+  const shade=v=>(Math.log1p(v)-Math.log1p(lo))/(Math.log1p(hi)-Math.log1p(lo)||1);
+  $('minLegend').textContent=round(lo);
+  $('maxLegend').textContent=round(hi);
+  $('scaleTitle').textContent=names[heatK]+' · '+label()+' · 색 농도는 로그 척도';
+  $('heatMethod').value=heatK;
+  $('heat').innerHTML='<thead><tr><th>궤적 / 잡음</th>'+profiles.map((s,j)=>'<th title="'+esc(s)+'" class="'+(j===hp?'active':'')+'">'+num(j)+'</th>').join('')+'</tr></thead>'+
+    '<tbody>'+grid.map((row,i)=>'<tr><th class="'+(i===hm?'active':'')+'">'+esc(paths[i])+'</th>'+row.map((cell,j)=>{
+      const v=cell[heatK][metric],z=shade(v),bg=[233,242,253].map((x,a)=>Math.round(x+z*([16,61,141][a]-x))).join(',');
+      const descr=esc(paths[i]+' · '+profiles[j]+' · '+round(v)+' '+unit());
+      return '<td><button data-id="'+(i*profiles.length+j)+'" aria-label="'+descr+'" title="'+descr+'" aria-pressed="'+String(hm===i&&hp===j)+'" style="background:rgb('+bg+');color:'+(z>.64?'white':'#061830')+'">'+v.toFixed(v>=100?0:1)+'</button></td>';
+    }).join('')+'</tr>').join('')+'</tbody>';
+  $('noiseKey').innerHTML=profiles.map((s,j)=>'<button data-id="'+j+'" aria-pressed="'+active(hp,j)+'"><b class="mono">'+num(j)+'</b>'+esc(s)+'</button>').join('');
+}
+function render(){
+  pressed($('position'),metric===0);pressed($('velocity'),metric===1);
+  pressed($('paired'),!cpu);pressed($('cpu'),cpu);
+  $('lab').hidden=cpu;$('heatcard').hidden=!cpu;
+  $('scope').textContent=(limited?'가속도 제한':'형태별 시험')+'  /  '+(cpu?
+    'PC 추정기 '+cpuN+'종 · 궤적 16종 × 잡음 18개 × 시드 16개 · 전체 '+title()+' RMSE 상위 3개 · Astra 제외':
+    '추정기 '+methods.length+'종 · 궤적 16개 × 조건 '+byPath[0].length+'개 · 같은 '+cases.length+'건의 전체 '+title()+' RMSE');
+  kpis();
+  if(cpu)heat();
+  else{
+    for(const btn of $('gallery').children)pressed(btn,+btn.dataset.id===m);
+    showCase();
+  }
+  ranking();detail();
+}
+function choose(id,fn){
+  $(id).onclick=e=>{
+    const btn=e.target.closest('button[data-id]');
+    if(!btn||btn.disabled)return;
+    const k=+btn.dataset.id;
+    fn(k);
+    if(e.detail===0){
+      const replacement=$(id).querySelector('button[data-id="'+k+'"]');
+      if(replacement)replacement.focus({preventScroll:true});
+    }
+  };
+}
+function mode(isCPU){
+  pause();cpu=isCPU;
+  $('basis').value='all';render();
+}
+function selectCase(path,profile){
+  pause();frame=50;m=path;
+  p=byPath[m].some(c=>c.p===profile)?profile:0;
+  render();
+}
+function selectMethod(k){
+  if(cpu)heatK=k;else compare=k;
+  render();
+}
+choose('gallery',k=>selectCase(k,p));
+choose('noiseList',k=>selectCase(m,k));
+choose('conditions',k=>{
+  if(cpu)selectMethod(k);else selectCase(m,k);
+  $(cpu?'heatcard':'focus').scrollIntoView({block:'nearest'});
+});
+choose('ranking',selectMethod);
+choose('heat',k=>{hm=Math.floor(k/profiles.length);hp=k%profiles.length;render()});
+choose('noiseKey',k=>{hp=k;render();
+  const cell=$('heat').querySelector('button[aria-pressed="true"]');
+  if(cell)cell.scrollIntoView({block:'nearest',inline:'center'});
+});
+$('position').onclick=()=>{metric=0;render()};
+$('velocity').onclick=()=>{metric=1;render()};
+$('paired').onclick=()=>mode(false);
+$('cpu').onclick=()=>mode(true);
+$('compare').onchange=e=>selectMethod(+e.target.value);
+$('heatMethod').onchange=e=>selectMethod(+e.target.value);
+$('basis').onchange=ranking;
+$('time').oninput=e=>{pause();moveFrame(+e.target.value)};
+$('end').onclick=()=>{pause();moveFrame(50)};
+$('play').onclick=()=>{
+  if(interval){pause();return}
+  if(frame===50)moveFrame(0);
+  $('play').textContent='멈춤';
+  interval=setInterval(()=>{moveFrame(frame+1);if(frame===50)pause()},100);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function switchPool(next){
+  pause();
+  const group=next?data.bounded:data;
+  const previousCompare=methods[compare],previousHeat=methods[heatK];
+  limited=next;
+  ({paths,profiles,methods,cases,grid}=group);
+  direct=methods.indexOf('Astra Direct');
+  hybrid=methods.indexOf('Astra Hybrid');
+  byPath=paths.map((_,i)=>cases.filter(c=>c.m===i));
+  matrix=grid.flat();cpuN=matrix[0].length;names=methods.slice(0,cpuN);
+  compare=Math.max(methods.indexOf(previousCompare),0);
+  heatK=Math.max(names.indexOf(previousHeat),0);
+  if(!byPath[m].some(c=>c.p===p))p=0;
+  frame=50;
+  $('count').textContent=cases.length+'건';
+  $('thumbnote').textContent=limited?'각 그림은 Astra에 입력한 한 경로입니다. 기준 잡음과 복합 오류에서 같은 경로를 비교했습니다.':
+    '각 궤적에서 공통 조건 2개와 추가 조건 4개를 시험했습니다. 선택한 조건이 없는 궤적은 기준 잡음으로 전환됩니다.';
+  $('compare').options.length=0;
+  $('heatMethod').options.length=0;
+  methods.forEach((s,i)=>{if(i!==direct)option($('compare'),s,i);if(i<cpuN)option($('heatMethod'),s,i)});
+  pressed($('shape'),!limited);pressed($('bounded'),limited);
+  gallery();render();
+}
+$('shape').onclick=()=>switchPool(false);
+$('bounded').onclick=()=>switchPool(true);
+$('pools').hidden=!data.bounded;
+[['표본 전체','all'],['선택한 궤적','path'],['선택한 잡음','profile']].forEach(([s,v])=>option($('basis'),s,v));
+switchPool(false);
+new ResizeObserver(redraw).observe($('track'));
+</script>
+</body>
+</html>

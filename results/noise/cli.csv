@@ -1,0 +1,5 @@
+pool,mode,n,median_s,p95_s,max_s,input_tokens,output_tokens
+shape,direct,96,22.493,41.155,43.876,1075510,34996
+shape,weight,96,12.661,17.78975,19.077,1078087,9348
+bounded,direct,32,28.1015,36.50385,43.211,357994,14826
+bounded,weight,32,11.66,17.4988,19.328,358844,2995
