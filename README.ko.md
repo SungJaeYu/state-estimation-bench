@@ -1,5 +1,34 @@
 # State Estimation Bench
 
+[English](README.md) · [37초 데모](docs/media/Lockstep.mp4) · [시점별 재생](docs/lockstep.html) · [실험 방법](PROTOCOL.ko.md) · [전체 결과](results/lockstep/summary.csv)
+
+## 0.1초마다 현재 위치와 속도 추정
+
+각 궤적에서 첫 관측으로 초기화한 뒤, Astra와 16개 CPU 추정기가 모두 응답해야 다음 관측을 전달한다. 5초는 한 트랙의 길이다. 16개 궤적에 기본 잡음과 복합 오류를 적용해 32개 트랙에서 각각 50회, 총 1,600개 시점을 채점했다.
+
+| 구간 | Astra 위치 RMSE (m) | Astra 순위 / 17 | 최저 오차 방법 | 최저 RMSE (m) |
+|---|---:|---:|---|---:|
+| 전체 | 50.70 | 5 | LSTM | 46.81 |
+| 기본 잡음 | 32.37 | 15 | UKF | 26.14 |
+| 복합 오류 | 63.98 | 5 | LSTM | 59.26 |
+| 첫 1초 | 63.73 | 13 | CV-EKF | 49.79 |
+| 1초 이후 | 46.88 | 5 | LSTM | 40.48 |
+| 복합 오류 중 이상치 | 47.88 | 1 | Astra | 47.88 |
+| 복합 오류 중 마지막 누락 | 46.57 | 1 | Astra | 46.57 |
+| 마지막 시점만 | 36.99 | 1 | Astra | 36.99 |
+
+마지막 시점만 합산하면 Astra가 위치 1위(36.99 m)지만 전체 구간에서는 5위다. 속도 RMSE는 전체 1위(70.16 m/s), 첫 1초를 제외하면 6위(37.32 m/s)였다. 초기 속도를 모두 0으로 두었으므로 초기 구간 포함 여부에 따라 순위가 달라진다.
+
+![시간별 위치 오차](docs/media/lockstep.svg)
+
+Astra는 매 시점에 그때까지의 관측과 자신의 직전 추정값을 받는다. 응답 시간 중앙값은 27.9초이며 대기 중에는 시뮬레이션 시간이 멈춘다. 10 Hz는 시뮬레이션의 관측 주기다. 실시간 동작은 검증하지 않았다.
+
+브라우저 재생은 위 HTML 파일을 **Download raw file**로 받아 열면 된다. Python 3.12에서 `python -m pip install -r requirements.txt` 후 `python lockstep_report.py`로 저장된 응답을 추가 호출 없이 재현한다.
+
+## 이전 독립 관측 구간 실험
+
+아래 결과와 영상은 마지막 시점 추정과 별도 미래 예측을 다룬다. 위 연속 추적 집계와 구분한다.
+
 [English](README.md) · [실험 방법](PROTOCOL.ko.md) · [후속 실험](followup/README.md) · [데모 영상](docs/media/Astra-Radar-Retest.mp4)
 
 ## 3차 실험 · 반복성, 오류 원인, 추론 수준, 관측 길이와 예측

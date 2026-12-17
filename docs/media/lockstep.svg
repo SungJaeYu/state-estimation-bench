@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="532" viewBox="0 0 1140 532" role="img"><title>Per-scan position RMSE across 16 tracks</title><rect width="1140" height="532" rx="18" fill="#f5f8fb"/><g font-family="Arial, sans-serif" fill="#152939">
+<text x="42" y="55" fill="#152939" text-anchor="start" font-size="34" font-weight="700">Position error over five seconds</text>
+<text x="42" y="89" fill="#516579" text-anchor="start" font-size="21" font-weight="400">RMSE in meters across 16 paths at each scan</text>
+<line x1="674" x2="703" y1="60" y2="60" stroke="#1854c8" stroke-width="5"/>
+<text x="710" y="67" fill="#1854c8" text-anchor="start" font-size="20" font-weight="700">CV-EKF</text>
+<line x1="824" x2="853" y1="60" y2="60" stroke="#05816d" stroke-width="5"/>
+<text x="860" y="67" fill="#05816d" text-anchor="start" font-size="20" font-weight="700">LSTM</text>
+<line x1="974" x2="1003" y1="60" y2="60" stroke="#c4490b" stroke-width="5"/>
+<text x="1010" y="67" fill="#c4490b" text-anchor="start" font-size="20" font-weight="700">Astra</text>
+<text x="89" y="145" fill="#152939" text-anchor="start" font-size="24" font-weight="700">Nominal noise</text>
+<line x1="89" x2="539" y1="419.0" y2="419.0" stroke="#cfdae4" stroke-width="1"/>
+<text x="77" y="425.0" fill="#516579" text-anchor="end" font-size="18" font-weight="400">0</text>
+<line x1="89" x2="539" y1="359.0" y2="359.0" stroke="#cfdae4" stroke-width="1"/>
+<text x="77" y="365.0" fill="#516579" text-anchor="end" font-size="18" font-weight="400">40</text>
+<line x1="89" x2="539" y1="299.0" y2="299.0" stroke="#cfdae4" stroke-width="1"/>
+<text x="77" y="305.0" fill="#516579" text-anchor="end" font-size="18" font-weight="400">80</text>
+<line x1="89" x2="539" y1="239.0" y2="239.0" stroke="#cfdae4" stroke-width="1"/>
+<text x="77" y="245.0" fill="#516579" text-anchor="end" font-size="18" font-weight="400">120</text>
+<line x1="89" x2="539" y1="179.0" y2="179.0" stroke="#cfdae4" stroke-width="1"/>
+<text x="77" y="185.0" fill="#516579" text-anchor="end" font-size="18" font-weight="400">160</text>
+<text x="89" y="449" fill="#516579" text-anchor="middle" font-size="18" font-weight="400">0 s</text>
+<text x="179" y="449" fill="#516579" text-anchor="middle" font-size="18" font-weight="400">1 s</text>
+<text x="269" y="449" fill="#516579" text-anchor="middle" font-size="18" font-weight="400">2 s</text>
+<text x="359" y="449" fill="#516579" text-anchor="middle" font-size="18" font-weight="400">3 s</text>
+<text x="449" y="449" fill="#516579" text-anchor="middle" font-size="18" font-weight="400">4 s</text>
+<text x="539" y="449" fill="#516579" text-anchor="middle" font-size="18" font-weight="400">5 s</text>
+<polyline points="98.0,335.83 107.0,364.80 116.0,374.89 125.0,361.24 134.0,359.42 143.0,368.08 152.0,373.57 161.0,375.51 170.0,365.55 179.0,372.77 188.0,379.97 197.0,376.64 206.0,368.53 215.0,358.96 224.0,358.27 233.0,353.14 242.0,363.35 251.0,373.25 260.0,377.39 269.0,377.23 278.0,380.65 287.0,389.54 296.0,393.14 305.0,391.85 314.0,393.50 323.0,393.90 332.0,392.60 341.0,390.07 350.0,389.01 359.0,386.96 368.0,389.33 377.0,389.79 386.0,392.93 395.0,389.44 404.0,386.72 413.0,390.17 422.0,388.65 431.0,388.49 440.0,390.89 449.0,387.88 458.0,387.98 467.0,388.96 476.0,390.65 485.0,391.91 494.0,394.94 503.0,395.59 512.0,395.00 521.0,394.80 530.0,393.76 539.0,392.46" fill="none" stroke="#1854c8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="539" cy="392.46295095354196" r="5" fill="#1854c8"/>
+<polyline points="98.0,308.98 107.0,340.42 116.0,354.39 125.0,343.85 134.0,348.11 143.0,362.77 152.0,362.23 161.0,366.17 170.0,356.82 179.0,368.87 188.0,378.90 197.0,379.31 206.0,371.41 215.0,362.68 224.0,361.65 233.0,353.56 242.0,363.88 251.0,373.50 260.0,378.76 269.0,376.65 278.0,378.54 287.0,388.16 296.0,392.45 305.0,391.15 314.0,391.37 323.0,390.84 332.0,389.32 341.0,387.16 350.0,386.03 359.0,380.87 368.0,384.67 377.0,386.47 386.0,392.35 395.0,391.38 404.0,386.70 413.0,389.82 422.0,386.98 431.0,388.96 440.0,393.03 449.0,389.96 458.0,389.06 467.0,389.85 476.0,393.08 485.0,394.43 494.0,397.05 503.0,397.30 512.0,400.69 521.0,399.81 530.0,400.76 539.0,399.32" fill="none" stroke="#05816d" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="539" cy="399.3211607683114" r="5" fill="#05816d"/>
+<polyline points="98.0,335.70 107.0,357.97 116.0,365.30 125.0,355.99 134.0,353.31 143.0,354.90 152.0,358.64 161.0,364.50 170.0,363.78 179.0,363.77 188.0,364.66 197.0,354.74 206.0,348.79 215.0,341.46 224.0,341.39 233.0,338.13 242.0,345.17 251.0,355.44 260.0,359.72 269.0,358.25 278.0,360.81 287.0,372.56 296.0,380.47 305.0,385.07 314.0,384.68 323.0,391.65 332.0,389.27 341.0,386.68 350.0,389.48 359.0,389.12 368.0,387.07 377.0,388.54 386.0,389.20 395.0,385.60 404.0,382.77 413.0,387.45 422.0,387.72 431.0,387.61 440.0,388.38 449.0,384.99 458.0,385.67 467.0,387.36 476.0,389.74 485.0,388.77 494.0,392.99 503.0,394.27 512.0,393.75 521.0,394.62 530.0,392.94 539.0,392.17" fill="none" stroke="#c4490b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="539" cy="392.1672234628009" r="5" fill="#c4490b"/>
+<text x="634" y="145" fill="#152939" text-anchor="start" font-size="24" font-weight="700">Mixed errors</text>
+<rect x="989.5" y="179" width="26.999999999999986" height="240" fill="#d9e2ec"/>
+<rect x="1043.5" y="179" width="40.500000000000014" height="240" fill="#d9e2ec"/>
+<line x1="634" x2="1084" y1="419.0" y2="419.0" stroke="#cfdae4" stroke-width="1"/>
+<text x="622" y="425.0" fill="#516579" text-anchor="end" font-size="18" font-weight="400">0</text>
+<line x1="634" x2="1084" y1="359.0" y2="359.0" stroke="#cfdae4" stroke-width="1"/>
+<text x="622" y="365.0" fill="#516579" text-anchor="end" font-size="18" font-weight="400">40</text>
+<line x1="634" x2="1084" y1="299.0" y2="299.0" stroke="#cfdae4" stroke-width="1"/>
+<text x="622" y="305.0" fill="#516579" text-anchor="end" font-size="18" font-weight="400">80</text>
+<line x1="634" x2="1084" y1="239.0" y2="239.0" stroke="#cfdae4" stroke-width="1"/>
+<text x="622" y="245.0" fill="#516579" text-anchor="end" font-size="18" font-weight="400">120</text>
+<line x1="634" x2="1084" y1="179.0" y2="179.0" stroke="#cfdae4" stroke-width="1"/>
+<text x="622" y="185.0" fill="#516579" text-anchor="end" font-size="18" font-weight="400">160</text>
+<text x="634" y="449" fill="#516579" text-anchor="middle" font-size="18" font-weight="400">0 s</text>
+<text x="724" y="449" fill="#516579" text-anchor="middle" font-size="18" font-weight="400">1 s</text>
+<text x="814" y="449" fill="#516579" text-anchor="middle" font-size="18" font-weight="400">2 s</text>
+<text x="904" y="449" fill="#516579" text-anchor="middle" font-size="18" font-weight="400">3 s</text>
+<text x="994" y="449" fill="#516579" text-anchor="middle" font-size="18" font-weight="400">4 s</text>
+<text x="1084" y="449" fill="#516579" text-anchor="middle" font-size="18" font-weight="400">5 s</text>
+<polyline points="643.0,285.87 652.0,323.01 661.0,344.43 670.0,306.63 679.0,324.72 688.0,329.81 697.0,355.34 706.0,361.92 715.0,347.05 724.0,336.16 733.0,347.91 742.0,334.83 751.0,317.88 760.0,307.73 769.0,307.68 778.0,303.59 787.0,325.03 796.0,345.88 805.0,347.73 814.0,345.26 823.0,353.73 832.0,362.53 841.0,364.08 850.0,366.55 859.0,370.65 868.0,367.13 877.0,366.63 886.0,363.01 895.0,359.41 904.0,354.43 913.0,353.55 922.0,356.97 931.0,361.35 940.0,360.58 949.0,354.82 958.0,358.91 967.0,355.29 976.0,354.61 985.0,354.27 994.0,329.97 1003.0,282.07 1012.0,235.49 1021.0,239.63 1030.0,258.34 1039.0,262.21 1048.0,256.66 1057.0,251.08 1066.0,245.48 1075.0,239.86 1084.0,234.21" fill="none" stroke="#1854c8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1084" cy="234.20979748970984" r="5" fill="#1854c8"/>
+<polyline points="643.0,246.29 652.0,237.48 661.0,311.38 670.0,263.64 679.0,301.70 688.0,314.51 697.0,337.09 706.0,351.14 715.0,333.32 724.0,332.92 733.0,348.03 742.0,339.67 751.0,321.78 760.0,310.66 769.0,313.52 778.0,304.29 787.0,318.87 796.0,340.75 805.0,343.20 814.0,335.17 823.0,335.80 832.0,351.77 841.0,358.78 850.0,358.75 859.0,359.03 868.0,360.42 877.0,361.64 886.0,354.42 895.0,351.86 904.0,343.95 913.0,343.69 922.0,348.59 931.0,357.00 940.0,357.41 949.0,354.26 958.0,354.08 967.0,348.00 976.0,352.54 985.0,354.19 994.0,351.88 1003.0,339.76 1012.0,332.66 1021.0,341.82 1030.0,350.27 1039.0,332.47 1048.0,328.14 1057.0,335.19 1066.0,335.59 1075.0,331.40 1084.0,318.55" fill="none" stroke="#05816d" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1084" cy="318.5499542957373" r="5" fill="#05816d"/>
+<polyline points="643.0,280.69 652.0,295.28 661.0,317.49 670.0,312.70 679.0,305.45 688.0,297.37 697.0,287.38 706.0,296.92 715.0,298.23 724.0,302.40 733.0,296.85 742.0,304.62 751.0,298.11 760.0,289.48 769.0,289.02 778.0,283.78 787.0,285.12 796.0,298.39 805.0,304.27 814.0,300.87 823.0,299.86 832.0,312.31 841.0,322.66 850.0,341.72 859.0,342.57 868.0,345.29 877.0,345.61 886.0,352.28 895.0,355.40 904.0,358.50 913.0,354.57 922.0,358.59 931.0,357.20 940.0,355.34 949.0,351.03 958.0,355.16 967.0,351.67 976.0,351.74 985.0,351.84 994.0,349.25 1003.0,347.20 1012.0,345.16 1021.0,345.12 1030.0,347.08 1039.0,354.81 1048.0,353.07 1057.0,351.27 1066.0,349.15 1075.0,347.23 1084.0,345.27" fill="none" stroke="#c4490b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1084" cy="345.26815600278064" r="5" fill="#c4490b"/>
+<text x="42" y="500" fill="#415365" text-anchor="start" font-size="20" font-weight="400">Shaded intervals mark the injected burst (4.0–4.2 s) and the final gap (4.6–5.0 s) on mixed tracks.</text>
+</g></svg>

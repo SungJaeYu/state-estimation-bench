@@ -1,4 +1,43 @@
-# Experiment protocol
+# Lockstep protocol
+
+[Results](README.md) · [Track data](results/lockstep/tracks.csv) · [Korean](PROTOCOL.ko.md)
+
+## Observation and synchronization
+
+The runner uses the existing [bounded motion generator](bounded_cases.py) and [measurement model](noise_cases.py). For each of the 16 paths, use seed index 0 under profiles 0 and 17. Observations are replayed at 10 Hz. Nominal range and bearing noise have standard deviations of 10 m and 0.01 rad. The mixed profile scales both by 1.6, adds signed range drift of 7 m/s, drops samples at random, injects a three-scan burst and blanks the final five scans. This is a stress test with synthetic data. It provides no estimate of how frequently those failures occur.
+
+1. At t = 0, initialize all methods at the measured Cartesian position with zero velocity. This scan is excluded from the score.
+2. Release exactly one timestamp per track. A missed detection carries the current timestamp and two nulls. All methods receive the same observation prefix.
+3. Run the existing 16 CPU estimators and request one state from GPT-6.3-Astra. Accept only finite east/north position and velocity. The CLI runs in a fresh isolated session with Low reasoning. Its explicit memory consists of its own previous estimate and all scans through the current one. The model receives no path ID, fault schedule, ground truth or CPU answers.
+4. Score that timestamp against the current reference state. Advance the track only after a valid reply and CPU estimates are available. No future sample is consumed during retries. Separate tracks can run concurrently. There is no shared model conversation or cross-track synchronization.
+
+A two-update connectivity check on the first nominal track supplied the initial two responses. That check chained the first answer into the second. The full runner verified both prompt hashes and replayed the two steps with the CPU bank before issuing the third request.
+
+The runner uses [this prompt and barrier](lockstep.py). The CPU wrapper replays each prefix from the start, preserving the existing equations and seeds. The two frozen neural networks use missing rows on the left to retain 51 input slots, so early predictions involve less history than in training. The offline verifier compares all 512 CPU endpoints against the archived results within 0.00000051 per component.
+
+## Scoring and checks
+
+At each scored time compute the Euclidean distance between estimated and true position, and similarly for velocity. RMSE is the square root of the mean squared distance over eligible track-tick pairs. P95 is the 95th percentile of distances with linear interpolation. All measurements including misses are scored. The 1,600 updates represent 32 tracks, with 16 underlying motions. No independent-sample confidence claims are made. Each track has a single model realization. The two profiles share their underlying Gaussian draws.
+
+The primary score uses t = 0.1 through 5.0 s inclusive. The first second covers steps 1–10 and the next four cover 11–50. The burst uses mixed steps 40–42, and the final gap uses mixed steps 46–50. The last-scan row keeps only step 50. Separate profiles never share model answers. The [CPU noise sweep](results/lockstep/cpu_noise.csv) repeats the same 50-step scoring on all 18 profiles for all 16 paths at the same seed index. The two shared profiles are cross-checks.
+
+## Resource use and reproduction
+
+The [archive](results/lockstep/astra.jsonl) records the accepted answer, CLI event kinds, wall time, usage and a SHA-256 digest of the JSON-encoded request string per step. The digest covers the previous estimate. Missing, repeated or incompatible records invalidate replay. The live runner logged 45 rejected attempts. Each retry requested the same tick and preserved the last valid state. Failed attempts are excluded from the following accounting. The 1,600 accepted calls report 17,390,931 input tokens, including 12,948,480 cached, and 136,955 output tokens, including 81,768 reasoning tokens. These counters do not measure plan debits. CPU runtime is excluded from the model timings.
+
+```sh
+python -m pip install -r requirements.txt
+python lockstep_report.py
+python lockstep_view.py out/lockstep out/replay.html
+python lockstep_report.py --grid
+python -m unittest discover -s tests
+```
+
+Only an explicit `python lockstep_report.py --live --out runs/new` starts model requests. This can consume substantial usage. It needs a signed-in Codex CLI with model access. To resume, use the same output folder. Cached requests are checked before reuse. For fresh runs use a new folder. The recorded experiment used up to 32 concurrent tracks. Concurrency, service availability and CLI startup affect wall time.
+
+## Archived endpoint protocol
+
+The remaining sections describe earlier studies, including a separate forecast task. Use `python replay.py` for those archived studies.
 
 [Overview](README.md) · [Follow-up design and results](followup/README.md) · [한국어](PROTOCOL.ko.md)
 

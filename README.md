@@ -1,62 +1,72 @@
 # State Estimation Bench
 
-**Can a language model estimate motion from a sequence of noisy radar returns?** This benchmark gives GPT-6.3-Astra and 16 CPU baselines the same synthetic range and bearing measurements. It scores the last observed state and, in a separate experiment, three future positions.
+**Can a language model track a moving point one radar scan at a time?** At every simulated 0.1 s tick, the runner waits for GPT-6.3-Astra and 16 CPU estimators, scores their current positions and velocities, then releases the next measurement. Five seconds is the length of a track.
 
-[Watch the 56-second demo](docs/media/Astra-Radar-Retest.mp4) · [Download the interactive report](docs/interactive.html) · [Protocol](PROTOCOL.md) · [한국어](README.ko.md)
+[37-second demo](docs/media/Lockstep.mp4) · [Interactive replay](docs/lockstep.html) · [Scores](results/lockstep/summary.csv) · [Method](PROTOCOL.md) · [한국어](README.ko.md)
 
-![Path 11 with mixed errors. At five seconds ahead, the direct forecast leads on all 16 paths, but the constant-velocity projection leads when path 11 is omitted.](docs/media/path-11.svg)
+## 32 tracks, 1,600 updates
 
-On path 11, the target swerves and returns to its original heading. With mixed measurement errors, projecting Astra’s first state estimate missed the five-second target by **584.73 m**. Asking Astra for the future position directly missed by **140.70 m**. Squaring those distances gives this one case considerable weight.
+**Scoring the last scan would have changed the winner.** Astra ranked first on the final scan of each track pooled together (36.99 m position RMSE). Across all 50 updates, the LSTM led at **46.81 m** and Astra ranked **5th of 17** at **50.70 m**.
 
-## What changed the ranking?
+**Velocity tells a different story.** With every method starting at zero velocity, Astra had the lowest overall velocity RMSE (70.16 m/s). Excluding the first second moved it to 6th (37.32 m/s), behind Robust-LS at 30.55 m/s. The first two noisy returns give the regression and neural estimators very little time to infer velocity. See the [interval scores](results/lockstep/summary.csv).
 
-**The choice of path.** We tested 16 paths under two noise profiles. Astra’s direct forecast had the lowest pooled position RMSE of 20 methods at all three horizons. With nominal noise alone, a UKF followed by constant-velocity projection led at all three. Leaving out path 11 and both of its profiles also changed the pooled winner at every horizon. The primary scores below include all 32 inputs.
+![Position error by time in nominal and mixed conditions](docs/media/lockstep.svg)
 
-| Position RMSE in meters · selected methods | +1 s | +3 s | +5 s |
-|---|---:|---:|---:|
-| Astra forecast | **52.66** | **89.94** | **143.07** |
-| Transformer + constant velocity | 61.14 | 104.18 | 160.27 |
-| Astra state + constant velocity | 63.36 | 110.22 | 166.14 |
+Each path is run once with nominal noise and once with mixed errors. The same underlying motion, starting point and random draws are used for each pair. Lower values are better.
 
-Each direct forecast came from one Medium reply containing all three positions. The projection uses the first Medium state estimate. The [paired comparisons](results/followup/forecast_comparisons.csv) and [leave-one-path-out results](results/followup/forecast_leave_path_out.csv) show how much the ranking depends on these paths.
-
-**The choice of reply.** For current-state estimation, we replayed the same inputs five times. We held the other 17 outputs fixed for each input and changed only Astra Direct’s answer.
-
-| Combined position score | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 |
+| Estimator | Nominal (m) | Mixed (m) | All (m) | P95 (m) | Velocity RMSE (m/s) |
 |---|---:|---:|---:|---:|---:|
-| Astra Direct RMSE (m) | 43.22 | 46.82 | 55.42 | 44.43 | 48.97 |
-| Rank out of 18 | 1 | 2 | 5 | 2 | 3 |
+| LSTM | 29.50 | 59.26 | 46.81 | 92.63 | 212.05 |
+| Gated CT | 26.41 | 61.34 | 47.23 | 103.06 | 80.60 |
+| Robust-LS | 29.37 | 60.39 | 47.49 | 95.63 | 211.93 |
+| Transformer | 30.08 | 60.82 | 47.98 | 94.11 | 212.54 |
+| **Astra** | 32.37 | 63.98 | 50.70 | 102.60 | 70.16 |
+| CV-EKF | 26.78 | 68.45 | 51.97 | 107.93 | 77.08 |
+| Equal blend | 26.46 | 76.30 | 57.11 | 123.48 | 79.75 |
+| Polar-KF | 26.83 | 77.89 | 58.26 | 131.50 | 80.47 |
+| PF | 26.35 | 78.36 | 58.46 | 114.98 | 78.93 |
+| UKF | 26.14 | 79.53 | 59.20 | 130.02 | 81.98 |
+| CT-EKF | 26.41 | 79.79 | 59.43 | 129.95 | 82.15 |
+| IMM-UKF | 26.38 | 83.33 | 61.80 | 146.69 | 84.62 |
+| CA-EKF | 26.75 | 83.68 | 62.12 | 144.22 | 83.15 |
+| IMM-EKF | 26.45 | 84.01 | 62.28 | 144.08 | 84.83 |
+| MA | 42.65 | 97.80 | 75.45 | 173.51 | 266.42 |
+| AlphaBeta | 31.16 | 106.48 | 78.45 | 168.42 | 97.19 |
+| Raw | 55.99 | 130.55 | 100.45 | 215.84 | 1104.22 |
 
-The small Transformer scored 43.73 m. Only the first run beat it. [See all five runs](results/followup/repeat_rounds.csv) or [compare the four reasoning settings](docs/media/Astra-High-Xhigh.png).
+## What happens during a missed return?
 
-## Try it offline
+Astra had the lowest pooled position RMSE during both the three-scan burst and the five-scan gap. It ranked fifth over the full mixed tracks.
 
-**No installation** — [Download the single HTML file](docs/interactive.html) using GitHub’s **Download raw file** button. Open it locally, select **Forecast**, then **+5 s**. The path view opens on path 11 under mixed errors. Switch to **Nominal** to inspect the same motion with different measurements.
+On mixed tracks, scans 40–42 inject a burst of outliers. Scans 46–50 have no measurement. The timestamp still advances by 0.1 s per completed update. The model gets a null return and estimates where the point is **now**. The table breaks down position RMSE over all 16 paths.
 
-**Reproduce the tables** — From a checkout, use Python 3.12 and the pinned NumPy version. After installation the replay runs offline using archived replies. It requires no model account, API key, hardware or new inference.
+| Interval | Scored ticks | Astra (m) | CV-EKF (m) | Best method | Best (m) |
+|---|---:|---:|---:|---|---:|
+| First second | 320 | 63.73 | 49.79 | CV-EKF | 49.79 |
+| After first second | 1280 | 46.88 | 52.51 | LSTM | 40.48 |
+| Mixed burst | 48 | 47.88 | 94.56 | Astra | 47.88 |
+| Mixed final gap | 80 | 46.57 | 115.82 | Astra | 46.57 |
+| Final scan | 32 | 36.99 | 88.00 | Astra | 36.99 |
 
-```bash
-git clone https://github.com/SungJaeYu/state-estimation-bench.git
-cd state-estimation-bench
+The burst and final gap rows use mixed tracks only. The other rows combine both profiles. These are descriptive results from one run per track with one seed index. Consecutive errors are correlated. Response time includes CLI and network overhead under parallel load. The median accepted call took **27.9 s** and the 95th percentile was **58.8 s**. The simulation clock pauses during that wait. The results establish no real-time capability.
+
+## Replay offline
+
+Download [lockstep.html](docs/lockstep.html) with **Download raw file** and open the saved file in a browser. Choose the same trajectory under both profiles. Scrub to 4.0 s to see the outlier burst, or step through the missed returns starting at 4.6 s.
+
+To validate the recorded model inputs and recompute every CPU output, use Python 3.12 from the repository root.
+
+```sh
 python -m pip install -r requirements.txt
-python replay.py
+python lockstep_report.py
+python -m unittest discover -s tests
 ```
 
-Run `python replay.py --test --recompute-pc` to recompute the 5,056 follow-up CPU records, check the particle filter seed and run the Python tests. Instructions for rebuilding the larger CPU grid are in the [protocol](PROTOCOL.md#rebuilding-the-cpu-grid).
+The default run uses the [recorded responses](results/lockstep/astra.jsonl) and writes CSVs under `out/lockstep/`. The [timeline](results/lockstep/timeline.csv) contains the input and reference state. Join it to the [estimates](results/lockstep/states.csv) on `case` and `step`. See [per-track scores](results/lockstep/tracks.csv) and the [separate 18-profile CPU sweep](results/lockstep/cpu_noise.csv).
 
-| Study | What it measures | Results | Local dashboard |
-|---|---|---|---|
-| [Original benchmark](PROTOCOL.md#original-benchmark) | 32 windows with turns, gaps, spikes and bearing wrap | [18 methods](results/summary.csv) | `out/index.html` |
-| [Trajectory and noise grid](PROTOCOL.md#trajectory-and-noise-grid) | 9,216 CPU windows, 128 matched Astra windows | [Matched scores](results/noise/summary.csv) | `out/noise/index.html` |
-| [Five follow-up tests](followup/README.md) | Repeats, error removal, effort, history and forecasting | [432 new replies](results/followup/astra.jsonl) · [Scores](results/followup/summary.csv) | `out/followup/results/Astra-Radar-Results.html` |
+## Earlier experiments
 
-## Scope
-
-These are 2D simulations. A single endpoint score does not measure continuous tracking, hardware performance or real-time feasibility. The nominal sensor standard deviations are 10 m and 0.01 rad. The mixed profile adds stronger noise, range drift, outliers and missed returns. The full CPU grid and the smaller matched samples answer different questions.
-
-The project grew out of [Radar Tracking Bench](https://github.com/SungJaeYu/radar-tracking-bench). This PC experiment reuses the simulation and separates estimator accuracy from timing on a microcontroller.
-
-[Demo captions](docs/media/Astra-Radar-Retest.srt) · [16 trajectory shapes](results/noise/paths.png) · [History length](docs/media/Astra-Radar-History.png) · [Forecast chart](docs/media/Astra-Radar-Forecast.png)
+The [endpoint and forecasting studies](ENDPOINTS.md) used independent windows, different prompts and other reasoning settings. Their scores, videos and rankings belong to those studies. They are excluded from the lockstep tables above.
 
 ## License
 

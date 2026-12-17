@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>State Estimation Bench · Scan replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1140px;padding:24px 30px 60px;color:#10263b;background:#f7f9fb;font:15px/1.5 system-ui,sans-serif;--blue:#1652d4;--orange:#bf4405;--dim:#586d7e}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,46px);line-height:1.13;letter-spacing:-.045em;margin:8px 0 10px}
+h2{font-size:20px;letter-spacing:-.4px}p,small{color:var(--dim)}small{font-size:13px}.eyebrow{font:700 12px monospace;letter-spacing:1.5px;color:var(--blue)}
+.card{background:white;border:1px solid #dae3ea;border-radius:14px;padding:20px;margin-top:16px}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.controls label{flex:1;min-width:160px}label{font-size:13px;color:var(--dim);font-weight:600}
+select,button{border:1px solid #cfdbe5;background:white;border-radius:8px;font:inherit;color:#16364c;min-height:40px;padding:6px 10px}
+select{display:block;width:100%;margin-top:4px;font-size:15px}button{cursor:pointer}button:hover{border-color:var(--blue)}
+#play{background:#164fc8;color:white;min-width:84px}
+#clock{font:700 22px monospace;margin-left:auto}#slider{width:100%;margin:13px 0;accent-color:var(--blue);cursor:pointer}
+.plots{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+svg{display:block;width:100%;margin-top:8px;overflow:visible}
+.key{display:inline-flex;align-items:center;font-size:14px;font-weight:650}
+.key:before{content:"";display:inline-block;background:currentColor;width:15px;height:4px;margin-right:5px;border-radius:10px}
+.a{color:var(--orange)}.b{color:var(--blue)}.dot{color:#788b99}.dot:before{border-radius:100%;width:7px;height:7px}
+.stat{font-variant-numeric:tabular-nums;margin-top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:9px 7px;border-bottom:1px solid #e6ecf2}th{font-size:12px;color:var(--dim)}
+th:nth-child(2),td:nth-child(2){text-align:left}
+tr.accent{background:#fff1e9;color:#ac3800;font-weight:bold}tr.other{background:#edf3ff;color:#134cc6}
+#event{font-weight:600}#scope{width:auto;margin-left:auto}
+@media(max-width:760px){body{padding:16px 12px}.card{padding:14px}.plots{grid-template-columns:1fr;gap:0}.controls label:first-child{flex-basis:100%}.controls label{min-width:120px}.row{gap:8px}#scope{margin-left:0}#clock{font-size:18px}button{padding-inline:8px}}
+</style>
+<header><div class="eyebrow">STATE ESTIMATION BENCH &nbsp; / &nbsp; 10 Hz REPLAY</div>
+<h1>One scan at a time</h1><p>At every tick, the simulator waits for Astra and 16 CPU estimators. Each answer describes the current state. Playback skips the wait.</p></header>
+<section class="card">
+<div class="controls row"><label>Trajectory<select id="route"></select></label><label>Measurement noise<select id="noise"><option value="17">Mixed errors</option><option value="00">Nominal</option></select></label><label>Compare Astra with<select id="method"></select></label></div>
+<hr style="border:0;border-top:1px solid #e0e7eb;margin:16px 0">
+<div class="row"><button id="play">Play</button><button id="back" aria-label="Previous scan">−0.1 s</button><button id="next" aria-label="Next scan">+0.1 s</button><output id="clock"></output></div>
+<input id="slider" type="range" min="0" max="50" value="50" aria-label="Scan">
+<div class="row"><span id="event"></span><small id="wait"></small></div>
+</section>
+<div class="row" style="margin:20px 4px 0"><span class="key">Truth</span><span class="key dot">Return</span><span class="key a">Astra</span><span id="compare" class="key b"></span></div>
+<div class="plots">
+<section class="card"><h2>Track in meters</h2><small>East → &nbsp; North ↑ &nbsp; Equal scale on both axes</small><svg id="track" viewBox="0 0 480 300" role="img" aria-label="Position history"></svg></section>
+<section class="card"><div class="row"><h2>Instantaneous error</h2><select id="metric" aria-label="Metric" style="width:auto;margin:0 0 0 auto"><option value="0">Position</option><option value="2">Velocity</option></select></div>
+<div class="stat"><b class="a" id="err1"></b><b class="b" id="err2"></b></div>
+<svg id="error" viewBox="0 0 480 252" role="img" aria-label="Error by timestamp"></svg><small>Shaded intervals indicate missed measurements.</small></section>
+</div>
+<section class="card"><div class="row"><h2>Across all trajectories</h2><select id="scope" aria-label="Score subset"></select></div><p id="count"></p><div style="overflow-x:auto"><table><thead><tr><th>Rank</th><th>Estimator</th><th>Position RMSE (m)</th><th>Position P95 (m)</th><th>Velocity RMSE (m/s)</th></tr></thead><tbody id="summary"></tbody></table></div></section>
+<footer style="margin-top:20px"><p>Each track starts with a shared detection and zero velocity. Scoring covers 0.1–5.0 s. Astra uses Low reasoning, its previous estimate and all observations received so far. The same 16 synthetic paths appear under both conditions. The scores above use all eligible ticks, independently of the playback cursor.</p></footer>
+<script>
+const [data,table]=/*RECORDS*/null;
+const $=id=>document.getElementById(id), orange='#bf4405',blue='#1652d4',navy='#10263b',gray='#7c909f',grid='#dce5ec';
+const option=(v,l)=>new Option(l,v);
+for(const [id,d] of Object.entries(data))if(id.includes('-00-00'))$('route').add(option(id.slice(0,3),id.slice(1,3)+' · '+d.label))
+for(const name of Object.keys(Object.values(data)[0].states))if(name!=='Astra')$('method').add(option(name,name))
+for(const v of new Set(table.map(r=>r.subset)))$('scope').add(option(v,v))
+$('route').value='B11';$('method').value='CV-EKF';
+const line=(x,y,X,Y,c=grid,w=1)=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${c}" stroke-width="${w}"/>`;
+const label=(x,y,t,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="system-ui" font-size="14" fill="#516778">${t}</text>`;
+const dot=(x,y,c,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="white" stroke-width="1"/>`;
+function stroke(pts,c,w=3){
+ if(!pts.length)return '';
+ let [x,y]=pts.at(-1);
+ return `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`+dot(x,y,c,w+2)
+}
+const nice=x=>{const a=10**Math.floor(Math.log10(x));return [1,2,2.5,5,10].find(v=>v*a>=x)*a}
+function render(){
+ const m=$('method').value,p=$('noise').value,d=data[$('route').value+'-'+p+'-00'],i=+$('slider').value;
+ const obs=d.obs.map(([t,r,a])=>r==null?null:[r*Math.sin(a),r*Math.cos(a)]);
+ const series=[d.truth,d.states[m],d.states.Astra],colors=[navy,blue,orange]
+ $('clock').textContent=(i/10).toFixed(1)+' s';
+ $('compare').textContent=m;
+ $('event').textContent=i===0?'Shared initialization':!obs[i]?'Missed return':p==='17'&&i>=40&&i<=42?'Injected outlier':'Detection';
+ $('wait').textContent=i?'Scan '+i+' of 50 · Astra took '+d.seconds[i-1].toFixed(1)+' s in the recorded run':'Scan 0 · No model call';
+ const all=series.flat().concat(obs.filter(Boolean)),bounds=k=>{let v=all.map(q=>q[k]);return [Math.min(...v),Math.max(...v)]}
+ const [x0,x1]=bounds(0),[y0,y1]=bounds(1),scale=Math.min(386/(x1-x0),240/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2;
+ const X=x=>262+(x-cx)*scale,Y=y=>137-(y-cy)*scale,xy=([x,y])=>[X(x),Y(y)],s=nice(80/scale)
+ let a=''
+ for(let x=Math.ceil((cx-200/scale)/s)*s;X(x)<467;x+=s)a+=line(X(x),6,X(x),268)+label(X(x),291,Math.round(x));
+ for(let y=Math.ceil((cy-130/scale)/s)*s;Y(y)>5;y+=s)a+=line(56,Y(y),468,Y(y))+label(51,Y(y)+5,Math.round(y),'end');
+ for(const z of obs.slice(0,i+1))if(z)a+=dot(...xy(z),gray,3.6)
+ series.forEach((v,k)=>a+=stroke(v.slice(0,i+1).map(xy),colors[k],k?2.5:3.5))
+ $('track').innerHTML=a
+ const u=+$('metric').value,unit=u?' m/s':' m',errors=series.slice(1).map(v=>v.map((q,j)=>Math.hypot(q[u]-d.truth[j][u],q[u+1]-d.truth[j][u+1])))
+ const ymax=nice(Math.max(...errors.flatMap(v=>v.slice(1)))/4)*4
+ const T=j=>53+8.2*j,E=h=>211-h*194/ymax
+ let b=''
+ for(let j=1;j<=50;j++)if(!obs[j])b+=`<rect x="${T(j)-4.1}" y="17" width="8.2" height="194" fill="#e5ebef"/>`
+ for(let j=0;j<=4;j++){let h=j*ymax/4;b+=line(53,E(h),463,E(h))+label(46,E(h)+5,+h.toFixed(2),'end')}
+ for(let j=0;j<=50;j+=10)b+=label(T(j),235,j/10+' s')
+ errors.forEach((v,k)=>{b+=stroke(v.slice(1,i+1).map((h,j)=>[T(j+1),E(h)]),colors[k+1]);$('err'+(2-k)).textContent=(k?'Astra':m)+'   '+(i?v[i].toFixed(1)+unit:'—')})
+ $('error').innerHTML=b+line(T(i),17,T(i),211,gray,1.5)
+}
+function scores(){
+ const rows=table.filter(r=>r.subset===$('scope').value)
+ $('count').textContent=Number(rows[0].updates).toLocaleString('en-US')+' updates per method · Ranked by position RMSE, lower is better'
+ $('summary').innerHTML=rows.map(r=>`<tr class="${r.method==='Astra'?'accent':r.method===$('method').value?'other':''}"><td>${r.position_rank}</td><td>${r.method}</td>${[r.position_rmse_m,r.position_p95_m,r.velocity_rmse_mps].map(x=>'<td>'+Number(x).toFixed(2)+'</td>').join('')}</tr>`).join('')
+}
+let timer;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function move(n){$('slider').value=Math.min(50,Math.max(0,n));render();if(n>=50)stop()}
+$('play').onclick=()=>{if(timer)return stop();if(+$('slider').value===50)move(0);$('play').textContent='Pause';timer=setInterval(()=>move(+$('slider').value+1),200)}
+$('slider').oninput=()=>{stop();render()}
+$('back').onclick=()=>{stop();move(+$('slider').value-1)}
+$('next').onclick=()=>{stop();move(+$('slider').value+1)}
+for(const id of ['route','method','noise','metric','scope'])$(id).onchange=()=>{render();scores()}
+render();scores()
+</script></html>
