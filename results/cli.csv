@@ -1,0 +1,3 @@
+mode,valid,median_s,p95_s,max_s,input_tokens,output_tokens
+direct,32,29.3105,43.675,52.795,359011,12032
+weight,32,12.7715,18.54105,20.776,359192,3144

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>레이더 상태 추정 실험 · State Estimation Bench</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122b36;--mut:#526875;--line:#dce3e3;--teal:#006e68;--amber:#aa5103;--sea:#12333f}
+body{margin:0;background:#f3f6f5;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{margin:auto;max-width:1220px;padding:0 32px}
+header,.row,.switch,.case,.legend,.key{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{border-bottom:1px solid #ccd8d7;padding:20px 0;font-size:12px}
+.key{font-weight:750;letter-spacing:1.4px}
+.tag,small,.mono{font:12px ui-monospace,SFMono-Regular,Consolas,monospace}
+.tag{color:var(--teal);border-radius:5px;background:#daeeea;padding:5px 9px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,3vw,42px);letter-spacing:-.045em}
+h2{font-size:19px;letter-spacing:-.025em}
+p,small,footer{color:var(--mut)}
+p{margin-top:5px}
+.intro{margin:28px 0 22px;align-items:end}
+button,select{background:white;cursor:pointer;font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+button:hover,select:hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid #3895cd;outline-offset:2px}
+.switch{padding:4px;border:1px solid #d0dcda;border-radius:11px;background:#e5eceb;gap:3px;flex-shrink:0}
+.switch button{padding:8px 15px;border:0;background:none;font-weight:650}
+.switch [aria-pressed=true]{background:var(--sea);color:white}
+.layout,.kpi,.plots{display:grid;gap:16px}
+.kpi{grid-template-columns:repeat(3,1fr);margin-bottom:19px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 0;gap:0}
+.kpi>div{padding:0 24px;border-left:1px solid var(--line)}
+.kpi>div:first-child{border:0}
+.kpi span{font-size:13px}
+.kpi b{font-size:30px;display:inline-block;letter-spacing:-.025em;margin:2px 6px 0 0}
+.kpi .unit{font-weight:400;color:var(--mut);font-size:14px}
+.kpi .item{display:block;font-weight:650}
+.layout{grid-template-columns:minmax(315px, .9fr) minmax(0,1.6fr)}
+section{background:white;border-radius:14px;border:1px solid var(--line);padding:21px}
+.sub{font-size:12px;color:var(--mut)}
+#duel{font-weight:600;margin:10px 0 5px;line-height:1.8} #duel span{white-space:nowrap} #info{margin:12px 0 0;padding-top:11px;border-top:1px solid var(--line);line-height:1.7}
+#bars{margin:16px -8px 0}
+.bar{display:grid;grid-template-columns:19px 105px 1fr 64px;width:100%;align-items:center;text-align:left;gap:6px;border:1px solid transparent;padding:8px 7px;font-size:13px}
+.bar b,.bar strong{font-weight:600}
+.bar strong{text-align:right}
+.bar i{display:block;height:8px;background:#f0f3f4;border-radius:2px}
+.bar i:before{content:'';display:block;height:100%;width:var(--w);background:var(--c,#96aab5);border-radius:2px}
+.a{color:var(--amber);--c:#ec973e}
+.b{color:var(--teal);--c:#13998c}
+.bar.b{background:#e7f6f3}
+.bar.a{background:#fff5e9;cursor:default}
+.bar:not(.a):hover{background:#edf4f5}
+.case{gap:6px;margin:14px 0 10px}
+.case select{flex:1;font-weight:600}
+.case button{line-height:1;font-size:22px;min-width:38px}
+#meta{margin:0 0 12px}
+.plots{grid-template-columns:1.55fr 1fr;gap:2px;background:#30505a;border-radius:10px;overflow:hidden}
+.plot{min-width:0;background:var(--sea);color:#d9e9ea;padding:12px 12px 0;font-size:12px}
+.plot svg{width:100%;height:221px;display:block}
+.legend{flex-wrap:wrap;gap:5px 17px;margin:11px 0;font-size:12px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;background:#8d9fa7;width:7px;height:7px;border-radius:50%}
+.legend .truth{height:2px;width:14px;background:#254b57}
+.legend .a i{background:#ed993e;border-radius:0;transform:rotate(45deg)}
+.legend .b i{background:none;border:2px solid #159e94;width:10px;height:10px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px}
+th,td{padding:9px 6px;border-bottom:1px solid #e7ecec}
+th{font-size:12px;font-weight:500;color:var(--mut)}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-weight:600}
+td:last-child{font-weight:700}
+tr:last-child td{border-bottom:0}
+#compare{padding:4px 5px;width:125px;font-size:13px;font-weight:650}
+#breakdown{margin-top:16px}
+#breakdown table{margin-top:8px}
+#breakdown button{padding:0;background:none;text-align:left;border:0;font-weight:600}
+#breakdown button:hover{text-decoration:underline}
+#breakdown tr.active{background:#eff5f4}
+footer{font-size:13px;padding:18px 2px 38px}
+footer p{overflow-wrap:anywhere}
+@media(max-width:950px){
+main{padding:0 16px}.layout{grid-template-columns:1fr}#bars .bar{grid-template-columns:20px 116px 1fr 72px}.plot svg{height:245px}.intro{flex-wrap:wrap}.bar{padding:6px}.kpi>div{padding:0 16px}
+}
+@media(max-width:600px){
+main{padding:0 11px}.intro{margin:20px 3px 14px;gap:16px}.intro p{font-size:13px}.switch{width:100%}.switch button{flex:1}.key{font-size:10px;letter-spacing:.7px;gap:6px}
+header{padding:12px 3px}.tag{font-size:10px}.kpi{padding:13px 0;margin-bottom:12px}.kpi>div{padding:0 8px}.kpi span,.kpi .unit{font-size:11px}.kpi b{font-size:clamp(16px,4.6vw,23px);margin-right:3px}.kpi .item{font-size:11px}.layout{gap:12px}section{padding:15px 12px}.plot{padding:9px 7px 0;font-size:11px}.plot svg{height:174px}.plots{grid-template-columns:1.2fr 1fr}.legend{gap:5px 10px;font-size:11px}td,th{padding:9px 3px;font-size:12px}#compare{width:93px;font-size:12px}.case select{font-size:13px}#bars .bar{grid-template-columns:17px 96px 1fr 62px}.sub{font-size:11px}#breakdown td,#breakdown th{font-size:11px}.row{flex-wrap:wrap}
+}
+.groups{margin:0 0 16px}.groups .switch button{font-size:12px}.groups .sub{text-align:right}#hybrid{margin:16px 0 8px;padding:14px;background:#eef5f4;border-radius:9px}#mix{margin:9px 0 4px;display:flex;height:8px;border-radius:3px;overflow:hidden}.explain{margin-top:13px;line-height:1.65}
+@media(max-width:600px){.groups .switch button{font-size:12px;padding:8px 2px}.groups .sub{text-align:left}#breakdown td:nth-child(2),#breakdown th:nth-child(2){display:none}#ratio{font-size:11px}.bar b{font-size:12px}}
+@media(max-width:730px){#scope{display:grid;grid-template-columns:1fr 1fr;width:100%}}@media(max-width:390px){.kpi .item{font-size:10px}#breakdown{padding:12px 7px}#breakdown td button{padding:5px 2px}#breakdown td,#breakdown th{font-size:10px}#breakdown td button{max-width:112px}}
+</style>
+<main>
+<header><div class="key"><svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#12333f"/><g fill="none" stroke="#72d9cb"><circle cx="15" cy="15" r="10"/><circle cx="15" cy="15" r="5"/><path d="M15 15L25 5"/></g><circle cx="21" cy="9" r="2.2" fill="#ffbc75"/></svg>STATE ESTIMATION BENCH</div><span class="tag">PILOT 01</span></header>
+<div class="intro row">
+<div><h1>레이더 상태 추정 실험</h1><p id="description"></p></div>
+<div class="switch" aria-label="평가 지표"><button id="position">위치 오차</button><button id="velocity">속도 오차</button></div>
+</div>
+<div class="row groups"><div class="switch" id="scope" aria-label="표본 선택"><button data-set="0" aria-pressed="true">전체 32</button><button data-set="1">기본 기동 20</button><button data-set="2">추가 시험 12</button><button data-set="3">연속 이상치 제외 30</button></div><span class="sub">관측 5초 · 표본 51개 · 거리 10 m, 방위각 0.01 rad 표준편차</span></div>
+<div id="summary" class="kpi" aria-live="polite"></div>
+<div class="layout">
+<section>
+<div class="row"><h2>추정기 순위</h2><small class="metric"></small></div>
+<p class="sub">값이 작을수록 정확합니다. 행을 눌러 비교 대상을 바꾸세요.</p>
+<div id="bars"></div>
+<p id="info" class="sub"></p>
+</section>
+<section id="detail">
+<div class="row"><h2>관측과 추정 결과</h2><small id="number"></small></div>
+<div class="case"><button aria-label="이전 사례" id="prev">‹</button><select id="scenario" aria-label="시험 사례"></select><button aria-label="다음 사례" id="next">›</button></div>
+<p id="meta" class="sub"></p>
+<div class="plots">
+<div class="plot">이동 궤적 · 북쪽 ↑ 동쪽 →<svg role="img" aria-label="실제 경로와 관측 및 최종 추정 위치" id="track"></svg></div>
+<div class="plot" id="residual"><span></span><svg role="img" aria-label="정답을 원점으로 한 최종 오차" id="delta"></svg></div>
+</div>
+<div class="legend"><span><i class="truth"></i>정답</span><span><i></i>관측</span><span class="a"><i></i><em id="pin" style="font-style:normal"></em></span><span class="b"><i></i><select id="compare" aria-label="비교 추정기"></select></span></div>
+<table><thead><tr><th id="units"></th><th>동쪽</th><th>북쪽</th><th>오차 크기</th></tr></thead><tbody id="vectors"></tbody></table>
+<p class="sub">흰 선은 실제 경로입니다. 두 추정기는 마지막 시점의 결과만 표시합니다.</p>
+<div id="hybrid" hidden><div class="row"><b>Astra Hybrid 가중치</b><small id="latency"></small></div><div id="mix"></div><div class="sub" id="ratio"></div></div>
+<p class="sub explain">Astra Direct는 관측값에서 위치와 속도를 직접 구합니다. Hybrid는 Astra가 정한 비율로 CV·CA·CT 필터의 최종 출력을 합칩니다. Equal blend는 같은 세 필터를 ⅓씩 반영합니다.</p>
+</section>
+</div>
+<section id="breakdown">
+<div class="row"><h2>사례별 오차</h2><small id="breakUnit"></small></div>
+<p id="duel" aria-live="polite"></p>
+<p class="sub">사례를 누르면 위에서 해당 궤적을 확인할 수 있습니다.</p>
+<table><thead id="head"></thead><tbody id="cases"></tbody></table>
+</section>
+<footer><p>각 사례의 마지막 시점에서 동쪽과 북쪽의 오차를 합친 직선거리를 구했습니다. 전체 RMSE는 이 거리의 제곱을 사례별로 동일하게 평균한 뒤 제곱근을 취한 값입니다.</p>
+<p>Gated CT는 초기 필터 결과를 검토한 뒤 추가한 이상치 제거 실험입니다. LSTM과 Transformer는 각각 별도 합성 자료로 학습해 강건 선형회귀 결과를 보정합니다.</p><p id="model"></p><p>합성 관측을 사용한 예비 실험입니다. 선택한 조건에 따라 순위가 달라질 수 있습니다.</p></footer>
+</main>
+<script>
+const data=__BENCH_DATA__;
+const $=id=>document.getElementById(id),methods=Object.keys(data.cases[0].estimates);
+let all=data.cases;
+const A=methods.find(k=>k==='Astra Direct')||methods.find(k=>/astra/i.test(k))||methods[0];
+let B=methods.includes('IMM-EKF')&&A!=='IMM-EKF'?'IMM-EKF':methods.find(k=>k!==A);
+let index=10,d=0;
+const fmt=n=>n.toFixed(2),unit=()=>d?'m/s':'m',measure=()=>d?'속도':'위치';
+const err=(c,k)=>Math.hypot(...[d,d+1].map(i=>c.estimates[k][i]-c.truth.at(-1)[i]));
+const rmse=k=>Math.sqrt(all.reduce((s,c)=>s+err(c,k)**2,0)/all.length);
+const color=k=>k===A?'a':k===B?'b':'';
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+$('description').textContent='합성 레이더 시험 '+all.length+'건에서 추정기 '+methods.length+'종의 마지막 시점 오차를 비교합니다.';
+$('pin').textContent=A;
+$('info').textContent=methods.some(k=>/astra/i.test(k))?
+  'Astra Direct는 거리와 방위각 이력에서 현재 위치와 속도를 직접 추정합니다.'+
+  (methods.includes('Astra Hybrid')?' Astra Hybrid는 등속·등가속·선회 필터의 결과를 Astra가 제시한 가중치로 합칩니다.':''):'막대 길이는 현재 지표에서 가장 큰 RMSE에 대한 비율입니다.';
+$('model').textContent=methods.some(k=>/astra/i.test(k))?'Astra는 Codex CLI에서 실행했습니다. CLI 기본 지침이 포함되므로 독립 API 호출과 조건이 다릅니다. '+data.model+' · '+data.effort:'수치 추정기 결과만 수록했습니다.';
+function buildOptions(){
+  $('scenario').options.length=0;
+  all.forEach((c,i)=>$('scenario').add(new Option(c.id+' · '+c.label+' / seed '+c.seed,i)));
+}
+buildOptions();
+$('scope').onclick=e=>{
+  const hit=e.target.closest('button');if(!hit)return;
+  const key=Number(hit.dataset.set),selected=all[index].id;
+  all=[data.cases,data.cases.slice(0,20),data.cases.slice(20),data.cases.filter(c=>!['C25','C26'].includes(c.id))][key];
+  index=Math.max(0,all.findIndex(c=>c.id===selected));
+  for(const el of $('scope').children)el.setAttribute('aria-pressed',el===hit);
+  buildOptions();render();
+};
+methods.filter(k=>k!==A).forEach(k=>$('compare').add(new Option(k,k)));
+function render(){
+  const ranked=methods.map(k=>[k,rmse(k)]).sort((a,b)=>a[1]-b[1]);
+  const best=ranked[0][0],hi=ranked.at(-1)[1]||1;
+  $('position').setAttribute('aria-pressed',d===0);
+  $('velocity').setAttribute('aria-pressed',d===2);
+  $('compare').value=B;
+  $('summary').innerHTML=[[best,'최소 RMSE'],[A,'기준 추정기'],[B,'비교 추정기']].map(([k,label])=>
+   `<div><span class="sub">${label}</span><div class="${color(k)}"><b>${fmt(rmse(k))}</b><span class="unit">${unit()}</span><span class="item">${esc(k)}</span></div></div>`).join('');
+  document.querySelector('.metric').textContent=measure()+' RMSE ('+unit()+')';
+  $('bars').innerHTML=ranked.map(([k,v],i)=>
+   `<button class="bar ${color(k)}" data-key="${methods.indexOf(k)}" ${k===A?'disabled':'aria-pressed="'+(k===B)+'"'}><small>${i+1}</small><b>${esc(k)}</b><i style="--w:${100*v/hi}%"></i><strong>${fmt(v)}</strong></button>`).join('');
+  const left=all.filter(c=>err(c,A)<err(c,B)).length,right=all.filter(c=>err(c,B)<err(c,A)).length;
+  $('duel').innerHTML='오차가 더 작은 사례  ·  <span class="a">'+esc(A)+' '+left+'건</span>  /  <span class="b">'+esc(B)+' '+right+'건</span>'+(left+right<all.length?'  /  동률 '+(all.length-left-right)+'건':'');
+  $('breakUnit').textContent=measure()+' 오차 ('+unit()+')';
+  $('head').innerHTML=`<tr><th>기동 조건</th><th>Seed</th><th class="a">${esc(A)}</th><th class="b">${esc(B)}</th><th>최소 오차</th></tr>`;
+  $('cases').innerHTML=all.map((c,i)=>`<tr><td><button data-id="${i}">${esc(c.label)}</button></td><td>${esc(c.seed)}</td><td class="a">${fmt(err(c,A))}</td><td class="b">${fmt(err(c,B))}</td><td>${fmt(Math.min(...methods.map(k=>err(c,k))))}</td></tr>`).join('');
+  detail();
+}
+function detail(){
+  const c=all[index],t=c.truth.at(-1);
+  $('scenario').value=index;
+  if(c.weights){
+    $('hybrid').hidden=false;
+    $('latency').textContent='Direct 응답 '+fmt(c.seconds)+'초';
+    $('mix').innerHTML=c.weights.map((v,i)=>'<span style="width:'+v*100+'%;background:'+['#0e8880','#739ac0','#e9a044'][i]+'"></span>').join('');
+    $('ratio').textContent=c.weights.map((v,i)=>['등속','등가속','선회'][i]+' '+(v*100).toFixed(1)+'%').join('　');
+  }else document.querySelector('.explain').hidden=true;
+  $('number').textContent=(index+1)+' / '+all.length;
+  [...$('cases').rows].forEach((tr,i)=>tr.classList.toggle('active',index===i));
+  const missed=c.rows.filter(r=>r[1]==null||r[2]==null).length;
+  $('meta').textContent=fmt(c.rows[0][0])+'–'+fmt(c.rows.at(-1)[0])+'초  ·  관측 '+(c.rows.length-missed)+'회  ·  누락 '+missed+'회';
+  $('units').textContent=measure()+' ('+unit()+')';
+  $('vectors').innerHTML=[['정답',t],...[A,B].map(k=>[k,c.estimates[k]])].map(([k,v],i)=>
+    `<tr class="${color(k)}"><td>${esc(k)}</td><td>${fmt(v[d])}</td><td>${fmt(v[d+1])}</td><td>${i?fmt(err(c,k)):'—'}</td></tr>`).join('');
+  $('residual').firstElementChild.textContent=measure()+' 오차 · 정답 기준';
+  draw();
+}
+function draw(){
+  const c=all[index],t=c.truth.at(-1);
+  const points=c.rows.filter(r=>r[1]!=null&&r[2]!=null).map(([s,r,a])=>[r*Math.sin(a),r*Math.cos(a),s]);
+  for(const local of [false,true]){
+    const svg=$(local?'delta':'track'),w=svg.clientWidth,h=svg.clientHeight;
+    if(!w||!h)continue;
+    const toXY=v=>local?[v[d]-t[d],v[d+1]-t[d+1]]:v;
+    const [a,b]=[A,B].map(k=>toXY(c.estimates[k]));
+    const sets=local?[a,b,[-a[0],-a[1]],[-b[0],-b[1]]]:[a,b,...points,...c.truth];
+    const bounds=[0,1].map(i=>{const v=sets.map(p=>p[i]);return [Math.min(...v),Math.max(...v)]});
+    const scale=Math.min(...bounds.map(([l,r],i)=>((i?h-24:w)-24)/Math.max(r-l,0.1)));
+    const xy=(p,i)=>((i?h-24:w)/2)+(i?-1:1)*scale*(p[i]-(bounds[i][0]+bounds[i][1])/2);
+    const x=p=>xy(p,0),y=p=>xy(p,1);
+    const base=10**Math.floor(Math.log10((w*.36)/scale)),step=[5,2,1].find(k=>k*base*scale<=w*.36)||1;
+    const length=base*step,L=scale*length;
+    let s='';
+    for(let z=w/2%L;z<w;z+=L)s+=`<path d="M${z} 0V${h-22}" stroke="#294955"/>`;
+    for(let z=(h-24)/2%L;z<h-22;z+=L)s+=`<path d="M0 ${z}H${w}" stroke="#294955"/>`;
+    if(!local){
+      s+=`<polyline fill="none" stroke="#eaf3f1" stroke-width="2" points="${c.truth.map(v=>x(v)+','+y(v)).join(' ')}"/>`;
+      for(const p of points)s+=`<circle cx="${x(p)}" cy="${y(p)}" r="2.2" fill="#91b0bb"><title>${p[2]} s</title></circle>`;
+    }else [a,b].forEach((p,i)=>s+=`<path d="M${x([0,0])} ${y([0,0])}L${x(p)} ${y(p)}" stroke="${i?'#56e2cb':'#ffb369'}" stroke-dasharray="3 3"/>`);
+    s+=`<g transform="translate(${x(toXY(t))},${y(toXY(t))})" stroke="white" stroke-width="2"><path d="M-5 0H5M0 -5V5"/></g>
+    <path d="M0 -6L6 0L0 6L-6 0Z" fill="#ffb369" stroke="#70390f" transform="translate(${x(a)},${y(a)})"/>
+    <circle cx="${x(b)}" cy="${y(b)}" r="7" fill="none" stroke="#56e2cb" stroke-width="2.5"/>
+    <path d="M3 ${h-13}v5h${L}v-5" fill="none" stroke="#bfd4db"/>
+    <text x="${10+L}" y="${h-6}" fill="#bfd4db" font-size="11">${+length.toPrecision(3)} ${local?unit():'m'}</text>`;
+    svg.innerHTML=s;
+  }
+}
+$('position').onclick=()=>{d=0;render()};
+$('velocity').onclick=()=>{d=2;render()};
+$('compare').onchange=e=>{B=e.target.value;render()};
+$('bars').onclick=e=>{const btn=e.target.closest('button');if(btn&&!btn.disabled){B=methods[btn.dataset.key];render();$('bars').querySelector('.b').focus({preventScroll:true})}};
+$('scenario').onchange=e=>{index=+e.target.value;detail()};
+$('prev').onclick=()=>{index=(index+all.length-1)%all.length;detail()};
+$('next').onclick=()=>{index=(index+1)%all.length;detail()};
+$('cases').onclick=e=>{const btn=e.target.closest('button');if(btn){index=+btn.dataset.id;detail();$('detail').scrollIntoView({block:'start'})}};
+new ResizeObserver(draw).observe($('track'));
+render();
+</script>
+</html>

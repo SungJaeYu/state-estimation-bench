@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+runs/
+index.html
+out/
+*.log
